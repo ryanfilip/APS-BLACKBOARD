@@ -14,6 +14,22 @@ export class IncidentRepository {
     throw new Error('Not implemented');
   }
 
+  /**
+   * Página de incidentes do usuário, com busca e filtro. Devolve `{ incidents, total }`, em que
+   * `total` é a quantidade de registros que atendem aos filtros (sem considerar a paginação).
+   * criteria: { page, limit, search?, status? } — `search` procura em título e equipamento.
+   */
+  // eslint-disable-next-line no-unused-vars
+  async searchByUserId(userId, criteria) {
+    throw new Error('Not implemented');
+  }
+
+  /** Igual a searchByUserId, mas de todos os donos (uso exclusivo da equipe TECH/ADMIN). */
+  // eslint-disable-next-line no-unused-vars
+  async searchAll(criteria) {
+    throw new Error('Not implemented');
+  }
+
   /** Retorna o incidente somente se ele pertencer ao userId; caso contrário, null. */
   // eslint-disable-next-line no-unused-vars
   async findById(id, userId) {

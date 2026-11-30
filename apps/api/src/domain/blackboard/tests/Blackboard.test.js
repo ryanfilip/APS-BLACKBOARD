@@ -67,9 +67,7 @@ describe('Blackboard', () => {
       const fact = new Fact({ description: 'Fato A' });
       blackboard.addFact(fact);
 
-      expect(() => blackboard.addFact(new Fact({ id: fact.id, description: 'Fato B' }))).toThrow(
-        ValidationError,
-      );
+      expect(() => blackboard.addFact(new Fact({ id: fact.id, description: 'Fato B' }))).toThrow(ValidationError);
     });
   });
 
@@ -93,9 +91,7 @@ describe('Blackboard', () => {
       blackboard.addHypothesis(hypothesis({ description: 'Memória RAM com defeito' }));
 
       expect(blackboard.hasHypothesis('memoria   ram COM defeito ')).toBe(true);
-      expect(
-        blackboard.addHypothesis(hypothesis({ description: 'MEMORIA RAM com defeito' })),
-      ).toBe(false);
+      expect(blackboard.addHypothesis(hypothesis({ description: 'MEMORIA RAM com defeito' }))).toBe(false);
     });
 
     it('hasHypothesis retorna false para descrição desconhecida ou vazia', () => {
@@ -107,9 +103,7 @@ describe('Blackboard', () => {
     });
 
     it('rejeita valores que não são Hypothesis', () => {
-      expect(() => blackboard.addHypothesis({ description: 'x', confidence: 10 })).toThrow(
-        ValidationError,
-      );
+      expect(() => blackboard.addHypothesis({ description: 'x', confidence: 10 })).toThrow(ValidationError);
     });
   });
 
@@ -212,10 +206,7 @@ describe('Blackboard', () => {
       blackboard.addHypothesis(hypothesis({ description: 'Hipótese A', confidence: 60 }));
       blackboard.addHypothesis(hypothesis({ description: 'Hipótese B', confidence: 60 }));
 
-      expect(blackboard.getHypotheses().map((h) => h.description)).toEqual([
-        'Hipótese A',
-        'Hipótese B',
-      ]);
+      expect(blackboard.getHypotheses().map((h) => h.description)).toEqual(['Hipótese A', 'Hipótese B']);
     });
 
     it('não altera a ordem interna de inserção', () => {

@@ -90,18 +90,18 @@ export default function AdminUsers() {
                     <p className="text-sm text-slate-600">{u.email}</p>
                   </div>
                   <select
-                      aria-label={`Papel de ${u.name}`}
-                      value={u.role}
-                      disabled={isSelf || savingId !== null}
-                      onChange={(e) => handleRoleChange(u, e.target.value)}
-                      className="rounded border border-slate-300 px-2 py-1.5 disabled:bg-slate-100"
-                    >
-                      {Object.entries(ROLE_LABELS).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
+                    aria-label={`Papel de ${u.name}`}
+                    value={u.role}
+                    disabled={isSelf || savingId !== null}
+                    onChange={(e) => handleRoleChange(u, e.target.value)}
+                    className="rounded border border-slate-300 px-2 py-1.5 disabled:bg-slate-100"
+                  >
+                    {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
                 </li>
               );
             })}

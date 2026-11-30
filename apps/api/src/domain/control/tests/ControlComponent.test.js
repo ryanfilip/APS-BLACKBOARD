@@ -106,9 +106,7 @@ describe('ControlComponent', () => {
       }
 
       // O Refiner vem primeiro na lista, mas só passa a poder agir depois do Producer.
-      const result = new ControlComponent({ knowledgeSources: [new Refiner(), new Producer()] }).run(
-        makeBlackboard(),
-      );
+      const result = new ControlComponent({ knowledgeSources: [new Refiner(), new Producer()] }).run(makeBlackboard());
 
       expect(log).toEqual(['producer', 'refiner']);
       expect(result.iterations).toBe(2);

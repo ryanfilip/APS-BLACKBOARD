@@ -8,7 +8,9 @@ export class LoginUser {
   }
 
   async execute({ email, password }) {
-    const normalizedEmail = String(email ?? '').trim().toLowerCase();
+    const normalizedEmail = String(email ?? '')
+      .trim()
+      .toLowerCase();
 
     const user = await this.userRepository.findByEmail(normalizedEmail);
     if (!user) {

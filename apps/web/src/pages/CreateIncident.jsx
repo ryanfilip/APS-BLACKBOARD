@@ -60,9 +60,7 @@ export default function CreateIncident() {
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-10">
       <div className="mx-auto w-full max-w-xl rounded-lg bg-white p-8 shadow">
-        <h1 className="text-2xl font-semibold text-slate-900">
-          {isEdit ? 'Editar chamado' : 'Relatar novo problema'}
-        </h1>
+        <h1 className="text-2xl font-semibold text-slate-900">{isEdit ? 'Editar chamado' : 'Relatar novo problema'}</h1>
         <p className="mt-1 text-sm text-slate-600">
           Descreva o que está acontecendo para que o chamado possa ser analisado.
         </p>
@@ -131,7 +129,10 @@ export default function CreateIncident() {
             >
               {submitting ? 'Salvando...' : isEdit ? 'Salvar alterações' : 'Registrar chamado'}
             </button>
-            <Link to={isEdit ? `/incidents/${id}` : '/dashboard'} className="text-sm font-medium text-slate-600 hover:underline">
+            <Link
+              to={isEdit ? `/incidents/${id}` : '/dashboard'}
+              className="text-sm font-medium text-slate-600 hover:underline"
+            >
               Cancelar
             </Link>
           </div>

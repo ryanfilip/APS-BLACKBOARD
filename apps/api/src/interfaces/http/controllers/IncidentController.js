@@ -1,5 +1,9 @@
 import { handleDomainError } from '../middlewares/handleDomainError.js';
-import { changeStatusSchema, createIncidentSchema } from '../validators/incidentValidators.js';
+import {
+  changeStatusSchema,
+  createIncidentSchema,
+  listIncidentsQuerySchema,
+} from '../validators/incidentValidators.js';
 
 /**
  * Controller fino: valida a entrada, chama o caso de uso e traduz erros em status HTTP.
@@ -27,7 +31,8 @@ export class IncidentController {
 
   list = async (req, res, next) => {
     try {
-      const result = await this.listIncidents.execute({ userId: req.user.id, role: req.user.role });
+      const filters = listIncidentsQuerySchema.parse(req.query ?? {});
+      const result = await this.listIncidents.execute({ ...filters, userId: req.user.id, role: req.user.role });
       return res.status(200).json(result);
     } catch (error) {
       return handleDomainError(error, res, next);

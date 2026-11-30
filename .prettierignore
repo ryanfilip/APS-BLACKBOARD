@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+package-lock.json
+apps/api/prisma/migrations
+# Markdown tem tabelas e diagramas escritos à mão: não reformatar.
+*.md

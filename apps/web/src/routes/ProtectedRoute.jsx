@@ -7,11 +7,7 @@ export default function ProtectedRoute({ roles }) {
 
   // Evita redirecionar para /login enquanto a sessão ainda está sendo restaurada.
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center text-slate-500">
-        Carregando sessão...
-      </div>
-    );
+    return <div className="flex min-h-screen items-center justify-center text-slate-500">Carregando sessão...</div>;
   }
 
   if (!user) {

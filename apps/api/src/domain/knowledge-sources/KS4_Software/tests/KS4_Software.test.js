@@ -10,13 +10,19 @@ describeKeywordKnowledgeSource({
     description: 'O Excel está fechando sozinho e dá erro ao abrir a planilha',
     equipment: 'Notebook HP',
     expected: [
-      { description: 'Conflito entre aplicativos', confidence: 50, symptoms: ['fechando'] },
+      { description: 'Conflito entre aplicativos', confidence: 55, symptoms: ['fechando'] },
       {
         description: 'Software desatualizado ou corrompido',
-        confidence: 70,
+        confidence: 85,
         symptoms: ['erro', 'fechando', 'excel'],
       },
     ],
+  },
+  refutationScenario: {
+    description: 'O programa fecha e não mostra nenhum erro',
+    hypothesis: 'Software desatualizado ou corrompido',
+    phrase: 'nenhum erro',
+    confidence: 55,
   },
 });
 
@@ -29,12 +35,21 @@ describe('KS4_Software (casos específicos)', () => {
     ks.execute(bb);
 
     const corrupted = bb.hypotheses.find((h) => h.description === 'Software desatualizado ou corrompido');
-    expect(corrupted.confidence).toBe(60);
+    expect(corrupted.confidence).toBe(70);
   });
 
   it('"app" não casa com "aplicativo" nem com "apple"', () => {
     const bb = makeBlackboard({ description: 'Meu aplicativo favorito é da apple' });
 
     expect(ks.canExecute(bb)).toBe(false);
+  });
+
+  it('reconhece "fechou" e "instalou"', () => {
+    const bb = makeBlackboard({ description: 'O programa fechou logo depois que instalou a atualização' });
+
+    ks.execute(bb);
+
+    const evidences = bb.evidences.map((e) => e.description);
+    expect(evidences).toEqual(expect.arrayContaining(["Sintoma 'fechando' relatado", "Sintoma 'instalação' relatado"]));
   });
 });

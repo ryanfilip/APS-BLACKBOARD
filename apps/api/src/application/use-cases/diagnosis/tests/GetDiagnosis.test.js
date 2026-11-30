@@ -32,7 +32,11 @@ const storedDiagnosis = new Diagnosis({
 const build = ({ incident = makeIncident(), diagnosis = storedDiagnosis } = {}) => {
   const incidentRepository = { findById: vi.fn().mockResolvedValue(incident) };
   const diagnosisRepository = { findByIncidentId: vi.fn().mockResolvedValue(diagnosis) };
-  return { useCase: new GetDiagnosis({ incidentRepository, diagnosisRepository }), incidentRepository, diagnosisRepository };
+  return {
+    useCase: new GetDiagnosis({ incidentRepository, diagnosisRepository }),
+    incidentRepository,
+    diagnosisRepository,
+  };
 };
 
 describe('GetDiagnosis', () => {
@@ -56,9 +60,7 @@ describe('GetDiagnosis', () => {
   it('lança IncidentNotFoundError quando o incidente não existe, sem consultar diagnósticos', async () => {
     const { useCase, diagnosisRepository } = build({ incident: null });
 
-    await expect(useCase.execute({ incidentId: 'x', userId: 'user-1' })).rejects.toBeInstanceOf(
-      IncidentNotFoundError,
-    );
+    await expect(useCase.execute({ incidentId: 'x', userId: 'user-1' })).rejects.toBeInstanceOf(IncidentNotFoundError);
     expect(diagnosisRepository.findByIncidentId).not.toHaveBeenCalled();
   });
 

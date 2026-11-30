@@ -68,9 +68,7 @@ export class Diagnosis {
     action.apply(hypothesis);
 
     // Só a revisão mais recente vale: remove a evidência de revisão anterior desta hipótese.
-    const evidences = this.state.evidences.filter(
-      (e) => !(e.supports === hypothesisId && e.source === REVIEW_SOURCE),
-    );
+    const evidences = this.state.evidences.filter((e) => !(e.supports === hypothesisId && e.source === REVIEW_SOURCE));
     if (action.polarity) {
       evidences.push(
         new Evidence({

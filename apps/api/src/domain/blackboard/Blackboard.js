@@ -131,8 +131,7 @@ export class Blackboard {
   /** Evidências de uma hipótese; `polarity` ('SUPPORTS' ou 'REFUTES') é opcional e filtra o resultado. */
   getEvidencesFor(hypothesisId, polarity) {
     return this.#evidences.filter(
-      (evidence) =>
-        evidence.supports === hypothesisId && (polarity === undefined || evidence.polarity === polarity),
+      (evidence) => evidence.supports === hypothesisId && (polarity === undefined || evidence.polarity === polarity),
     );
   }
 

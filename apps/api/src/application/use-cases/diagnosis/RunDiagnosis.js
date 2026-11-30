@@ -12,13 +12,7 @@ import { findAccessibleIncident } from '../incidents/findAccessibleIncident.js';
 
 /** Instâncias novas a cada diagnóstico. A ordem da lista é a prioridade do Control Component. */
 function createKnowledgeSources() {
-  return [
-    new KS1_Hardware(),
-    new KS2_Network(),
-    new KS3_OperatingSystem(),
-    new KS4_Software(),
-    new KS5_Security(),
-  ];
+  return [new KS1_Hardware(), new KS2_Network(), new KS3_OperatingSystem(), new KS4_Software(), new KS5_Security()];
 }
 
 /**

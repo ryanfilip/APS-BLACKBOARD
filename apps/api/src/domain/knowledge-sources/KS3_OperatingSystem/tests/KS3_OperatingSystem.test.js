@@ -10,10 +10,16 @@ describeKeywordKnowledgeSource({
     description: 'Tela azul toda vez que ligo o Windows',
     equipment: 'Notebook Acer',
     expected: [
-      { description: 'Conflito de arquivos do sistema', confidence: 60, symptoms: ['tela azul', 'windows'] },
-      { description: 'Atualização do SO corrompida', confidence: 50, symptoms: ['windows'] },
-      { description: 'Driver desatualizado', confidence: 60, symptoms: ['tela azul', 'windows'] },
+      { description: 'Conflito de arquivos do sistema', confidence: 70, symptoms: ['tela azul', 'windows'] },
+      { description: 'Atualização do SO corrompida', confidence: 55, symptoms: ['windows'] },
+      { description: 'Driver desatualizado', confidence: 70, symptoms: ['tela azul', 'windows'] },
     ],
+  },
+  refutationScenario: {
+    description: 'Sem atualização no Windows',
+    hypothesis: 'Atualização do SO corrompida',
+    phrase: 'sem atualizacao',
+    confidence: 40,
   },
 });
 
@@ -37,6 +43,21 @@ describe('KS3_OperatingSystem (casos específicos)', () => {
     ks.execute(bb);
 
     const conflict = bb.hypotheses.find((h) => h.description === 'Conflito de arquivos do sistema');
-    expect(conflict.confidence).toBe(60);
+    expect(conflict.confidence).toBe(70);
+  });
+
+  it('reconhece "atualizações", "reiniciou" e "telas azuis"', () => {
+    const bb = makeBlackboard({ description: 'Depois das atualizações o PC reiniciou e deu telas azuis' });
+
+    ks.execute(bb);
+
+    const evidences = bb.evidences.map((e) => e.description);
+    expect(evidences).toEqual(
+      expect.arrayContaining([
+        "Sintoma 'atualização' relatado",
+        "Sintoma 'reiniciando' relatado",
+        "Sintoma 'tela azul' relatado",
+      ]),
+    );
   });
 });
