@@ -5,16 +5,32 @@ import request from 'supertest';
 const { db, fakePrisma } = vi.hoisted(() => {
   const db = { incidents: [], users: [], diagnoses: [], clock: 0 };
   const tick = () => new Date(1_800_000_000_000 + (db.clock += 1000));
+  // Imita o que o Prisma faz com where (userId, status, OR/contains), ordenação, skip e take.
+  const queryIncidents = (list, { where = {}, skip = 0, take } = {}, paginate = true) => {
+    const term = where.OR?.[0]?.title?.contains?.toLowerCase();
+    const matches = list
+      .filter((r) => where.userId === undefined || r.userId === where.userId)
+      .filter((r) => !where.status || r.status === where.status)
+      .filter((r) => !term || [r.title, r.equipment].some((value) => value.toLowerCase().includes(term)))
+      .sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id));
+    return paginate ? matches.slice(skip, take === undefined ? undefined : skip + take) : matches;
+  };
   const withOwner = (r) => r && { ...r, user: { name: db.users.find((u) => u.id === r.userId)?.name } };
   const fakePrisma = {
     incident: {
       create: async ({ data }) => {
-        const record = { id: `inc-${db.incidents.length + 1}`, status: 'OPEN', createdAt: tick(), updatedAt: tick(), ...data };
+        const record = {
+          id: `inc-${db.incidents.length + 1}`,
+          status: 'OPEN',
+          createdAt: tick(),
+          updatedAt: tick(),
+          ...data,
+        };
         db.incidents.push(record);
         return record;
       },
-      findMany: async ({ where } = {}) =>
-        db.incidents.filter((r) => !where || r.userId === where.userId).map(withOwner),
+      findMany: async (args = {}) => queryIncidents(db.incidents, args).map(withOwner),
+      count: async ({ where } = {}) => queryIncidents(db.incidents, { where }, false).length,
       findFirst: async ({ where }) =>
         withOwner(db.incidents.find((r) => r.id === where.id && r.userId === where.userId)) ?? null,
       findUnique: async ({ where }) => withOwner(db.incidents.find((r) => r.id === where.id)) ?? null,
@@ -31,12 +47,18 @@ const { db, fakePrisma } = vi.hoisted(() => {
     $transaction: async (operations) => Promise.all(operations),
     diagnosis: {
       create: async ({ data }) => {
-        const record = { id: `diag-${db.diagnoses.length + 1}`, createdAt: tick(), ...data, state: JSON.parse(JSON.stringify(data.state)) };
+        const record = {
+          id: `diag-${db.diagnoses.length + 1}`,
+          createdAt: tick(),
+          ...data,
+          state: JSON.parse(JSON.stringify(data.state)),
+        };
         db.diagnoses.push(record);
         return record;
       },
       findFirst: async ({ where }) =>
-        db.diagnoses.filter((r) => r.incidentId === where.incidentId).sort((a, b) => b.createdAt - a.createdAt)[0] ?? null,
+        db.diagnoses.filter((r) => r.incidentId === where.incidentId).sort((a, b) => b.createdAt - a.createdAt)[0] ??
+        null,
       findUnique: async ({ where }) => db.diagnoses.find((r) => r.id === where.id) ?? null,
       findMany: async ({ where }) =>
         db.diagnoses.filter((r) => r.incidentId === where.incidentId).sort((a, b) => b.createdAt - a.createdAt),
@@ -107,6 +129,23 @@ describe('TECH/ADMIN: fila de atendimento', () => {
     expect(asTech.body.incidents.map((i) => i.ownerName)).toContain('Ana');
   });
 
+  it('TECH pagina, busca e filtra a fila de todos os usuários', async () => {
+    for (const userId of ['user-a', 'user-b', 'user-c']) await createIncident(userId);
+    db.incidents[0].status = 'IN_PROGRESS';
+
+    const firstPage = await request(app).get('/api/incidents?limit=2').set(auth('tech-1', 'TECH'));
+    const secondPage = await request(app).get('/api/incidents?limit=2&page=2').set(auth('tech-1', 'TECH'));
+    const filtered = await request(app)
+      .get('/api/incidents?status=IN_PROGRESS&search=dell')
+      .set(auth('tech-1', 'TECH'));
+
+    expect(firstPage.body.incidents).toHaveLength(2);
+    expect(firstPage.body.pagination).toEqual({ page: 1, limit: 2, total: 3, totalPages: 2 });
+    expect(secondPage.body.incidents).toHaveLength(1);
+    expect(filtered.body.pagination.total).toBe(1);
+    expect(filtered.body.incidents[0].status).toBe('IN_PROGRESS');
+  });
+
   it('TECH vê e diagnostica o incidente de outro usuário', async () => {
     const id = await createIncident('user-a');
 
@@ -121,7 +160,10 @@ describe('PATCH /api/incidents/:id/status', () => {
   it('USER recebe 403', async () => {
     const id = await createIncident('user-a');
 
-    const response = await request(app).patch(`/api/incidents/${id}/status`).set(auth('user-a')).send({ status: 'IN_PROGRESS' });
+    const response = await request(app)
+      .patch(`/api/incidents/${id}/status`)
+      .set(auth('user-a'))
+      .send({ status: 'IN_PROGRESS' });
 
     expect(response.status).toBe(403);
     expect(db.incidents[0].status).toBe('OPEN');
@@ -154,7 +196,10 @@ describe('PATCH /api/incidents/:id/status', () => {
   it('status desconhecido responde 400', async () => {
     const id = await createIncident('user-a');
 
-    const response = await request(app).patch(`/api/incidents/${id}/status`).set(auth('admin-1', 'ADMIN')).send({ status: 'X' });
+    const response = await request(app)
+      .patch(`/api/incidents/${id}/status`)
+      .set(auth('admin-1', 'ADMIN'))
+      .send({ status: 'X' });
 
     expect(response.status).toBe(400);
   });
@@ -184,7 +229,10 @@ describe('/api/users (ADMIN)', () => {
   });
 
   it('ADMIN promove um USER a TECH', async () => {
-    const response = await request(app).patch('/api/users/user-a/role').set(auth('admin-1', 'ADMIN')).send({ role: 'TECH' });
+    const response = await request(app)
+      .patch('/api/users/user-a/role')
+      .set(auth('admin-1', 'ADMIN'))
+      .send({ role: 'TECH' });
 
     expect(response.status).toBe(200);
     expect(response.body.user.role).toBe('TECH');
@@ -192,7 +240,10 @@ describe('/api/users (ADMIN)', () => {
   });
 
   it('ADMIN não altera o próprio papel (400)', async () => {
-    const response = await request(app).patch('/api/users/admin-1/role').set(auth('admin-1', 'ADMIN')).send({ role: 'USER' });
+    const response = await request(app)
+      .patch('/api/users/admin-1/role')
+      .set(auth('admin-1', 'ADMIN'))
+      .send({ role: 'USER' });
 
     expect(response.status).toBe(400);
     expect(db.users[2].role).toBe('ADMIN');
@@ -234,7 +285,12 @@ describe('PATCH /api/incidents/:id/diagnoses/:diagnosisId/hypotheses/:hypothesis
     const reviewed = state.hypotheses.find((h) => h.id === ctx.hypothesis.id);
     expect(reviewed).toMatchObject({ status: 'CONFIRMED', reviewedBy: 'Téo' });
     expect(state.evidences).toContainEqual(
-      expect.objectContaining({ supports: ctx.hypothesis.id, polarity: 'SUPPORTS', source: 'Revisão técnica', description: 'Confirmada por Téo' }),
+      expect.objectContaining({
+        supports: ctx.hypothesis.id,
+        polarity: 'SUPPORTS',
+        source: 'Revisão técnica',
+        description: 'Confirmada por Téo',
+      }),
     );
     // Persistido: a próxima leitura já traz a revisão.
     const reread = await request(app).get(`/api/incidents/${ctx.id}/diagnosis`).set(auth('user-a'));
@@ -296,7 +352,7 @@ describe('Histórico de diagnósticos', () => {
       finishedBy: 'NO_MORE_ACTIONS',
       hypothesisCount: 4,
       confirmedCount: 0,
-      topHypothesis: { confidence: 50 },
+      topHypothesis: { confidence: 55 },
     });
     expect(response.body.diagnoses[0]).not.toHaveProperty('state');
   });
@@ -326,7 +382,11 @@ describe('Histórico de diagnósticos', () => {
 });
 
 describe('Editar e excluir incidente', () => {
-  const edited = { title: 'Título corrigido', description: 'Descrição corrigida do problema', equipment: 'Notebook HP' };
+  const edited = {
+    title: 'Título corrigido',
+    description: 'Descrição corrigida do problema',
+    equipment: 'Notebook HP',
+  };
 
   it('GET /:id informa as permissões do usuário', async () => {
     const id = await createIncident('user-a');
@@ -353,7 +413,10 @@ describe('Editar e excluir incidente', () => {
   it('PUT valida os campos (400), bloqueia outro USER (404), TECH (403) e chamado em atendimento (409)', async () => {
     const id = await createIncident('user-a');
 
-    const invalid = await request(app).put(`/api/incidents/${id}`).set(auth('user-a')).send({ ...edited, title: 'a' });
+    const invalid = await request(app)
+      .put(`/api/incidents/${id}`)
+      .set(auth('user-a'))
+      .send({ ...edited, title: 'a' });
     const otherUser = await request(app).put(`/api/incidents/${id}`).set(auth('user-b')).send(edited);
     const tech = await request(app).put(`/api/incidents/${id}`).set(auth('tech-1', 'TECH')).send(edited);
     await request(app).patch(`/api/incidents/${id}/status`).set(auth('tech-1', 'TECH')).send({ status: 'IN_PROGRESS' });

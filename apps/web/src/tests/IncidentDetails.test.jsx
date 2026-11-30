@@ -120,8 +120,24 @@ describe('IncidentDetails', () => {
 
   describe('Histórico de diagnósticos', () => {
     const history = [
-      { id: 'diag-2', createdAt: '2026-11-21T10:00:00.000Z', iterations: 2, finishedBy: 'NO_MORE_ACTIONS', hypothesisCount: 4, confirmedCount: 1, topHypothesis: { description: 'Perda de pacotes na rede', confidence: 60 } },
-      { id: 'diag-1', createdAt: '2026-11-20T10:00:00.000Z', iterations: 1, finishedBy: 'NO_MORE_ACTIONS', hypothesisCount: 2, confirmedCount: 0, topHypothesis: null },
+      {
+        id: 'diag-2',
+        createdAt: '2026-11-21T10:00:00.000Z',
+        iterations: 2,
+        finishedBy: 'NO_MORE_ACTIONS',
+        hypothesisCount: 4,
+        confirmedCount: 1,
+        topHypothesis: { description: 'Perda de pacotes na rede', confidence: 60 },
+      },
+      {
+        id: 'diag-1',
+        createdAt: '2026-11-20T10:00:00.000Z',
+        iterations: 1,
+        finishedBy: 'NO_MORE_ACTIONS',
+        hypothesisCount: 2,
+        confirmedCount: 0,
+        topHypothesis: null,
+      },
     ];
     const mockGet = (diagnoses) =>
       api.get.mockImplementation((url) =>
@@ -154,7 +170,9 @@ describe('IncidentDetails', () => {
 
   describe('Editar e excluir', () => {
     it('sem permissões, não mostra Editar nem Excluir', async () => {
-      api.get.mockResolvedValue({ data: { incident: { ...incident, permissions: { canEdit: false, canDelete: false } } } });
+      api.get.mockResolvedValue({
+        data: { incident: { ...incident, permissions: { canEdit: false, canDelete: false } } },
+      });
 
       renderPage();
       await screen.findByRole('heading', { name: 'Computador não liga' });
@@ -164,7 +182,9 @@ describe('IncidentDetails', () => {
     });
 
     it('Editar leva para o formulário de edição', async () => {
-      api.get.mockResolvedValue({ data: { incident: { ...incident, permissions: { canEdit: true, canDelete: true } } } });
+      api.get.mockResolvedValue({
+        data: { incident: { ...incident, permissions: { canEdit: true, canDelete: true } } },
+      });
 
       renderPage();
       fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
@@ -173,7 +193,9 @@ describe('IncidentDetails', () => {
     });
 
     it('Excluir pede confirmação, chama DELETE e volta para a dashboard', async () => {
-      api.get.mockResolvedValue({ data: { incident: { ...incident, permissions: { canEdit: true, canDelete: true } } } });
+      api.get.mockResolvedValue({
+        data: { incident: { ...incident, permissions: { canEdit: true, canDelete: true } } },
+      });
       api.delete.mockResolvedValue({});
       const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
@@ -186,7 +208,9 @@ describe('IncidentDetails', () => {
     });
 
     it('cancelar a confirmação não exclui', async () => {
-      api.get.mockResolvedValue({ data: { incident: { ...incident, permissions: { canEdit: true, canDelete: true } } } });
+      api.get.mockResolvedValue({
+        data: { incident: { ...incident, permissions: { canEdit: true, canDelete: true } } },
+      });
       const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
 
       renderPage();

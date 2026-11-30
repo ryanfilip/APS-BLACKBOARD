@@ -22,7 +22,9 @@ const makeIncidentRepository = (incident) => ({ findById: vi.fn().mockResolvedVa
 
 // O repositório de diagnósticos devolve o que recebeu, já com id e data (como o banco faria).
 const makeDiagnosisRepository = () => ({
-  create: vi.fn(async (diagnosis) => new Diagnosis({ ...diagnosis, id: 'diag-1', createdAt: new Date('2026-11-20T10:00:00Z') })),
+  create: vi.fn(
+    async (diagnosis) => new Diagnosis({ ...diagnosis, id: 'diag-1', createdAt: new Date('2026-11-20T10:00:00Z') }),
+  ),
 });
 
 const build = ({ incident = makeIncident(), maxIterations } = {}) => {
@@ -104,7 +106,10 @@ describe('RunDiagnosis', () => {
       const { diagnosis } = await run(useCase);
 
       const descriptionsBySource = (source) =>
-        diagnosis.state.hypotheses.filter((h) => h.source === source).map((h) => h.description).sort();
+        diagnosis.state.hypotheses
+          .filter((h) => h.source === source)
+          .map((h) => h.description)
+          .sort();
 
       expect(diagnosis.finishedBy).toBe('NO_MORE_ACTIONS');
       expect(diagnosis.iterations).toBe(2);

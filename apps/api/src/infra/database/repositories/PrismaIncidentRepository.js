@@ -32,6 +32,19 @@ function assertUserId(userId) {
   }
 }
 
+// Filtros opcionais da listagem. `userId` nunca é definido aqui: quem escopa pelo dono é o chamador.
+function buildFilters({ search, status } = {}) {
+  const where = {};
+  if (status) where.status = status;
+  if (search) {
+    where.OR = [
+      { title: { contains: search, mode: 'insensitive' } },
+      { equipment: { contains: search, mode: 'insensitive' } },
+    ];
+  }
+  return where;
+}
+
 export class PrismaIncidentRepository extends IncidentRepository {
   constructor(client = prisma) {
     super();
@@ -60,6 +73,30 @@ export class PrismaIncidentRepository extends IncidentRepository {
       include: LIST_INCLUDE,
     });
     return records.map(toEntity);
+  }
+
+  // `id` desempata createdAt iguais: sem isso a paginação poderia repetir ou pular registros.
+  async #search(where, { page, limit }) {
+    const [records, total] = await Promise.all([
+      this.client.incident.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+        include: LIST_INCLUDE,
+      }),
+      this.client.incident.count({ where }),
+    ]);
+    return { incidents: records.map(toEntity), total };
+  }
+
+  async searchByUserId(userId, criteria) {
+    assertUserId(userId);
+    return this.#search({ ...buildFilters(criteria), userId }, criteria);
+  }
+
+  async searchAll(criteria) {
+    return this.#search(buildFilters(criteria), criteria);
   }
 
   async findById(id, userId) {

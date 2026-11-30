@@ -34,9 +34,7 @@ export class ControlComponent {
     }
     knowledgeSources.forEach((source, index) => {
       if (typeof source?.canExecute !== 'function' || typeof source?.execute !== 'function') {
-        throw new ValidationError(
-          `A Knowledge Source na posição ${index} deve implementar canExecute e execute`,
-        );
+        throw new ValidationError(`A Knowledge Source na posição ${index} deve implementar canExecute e execute`);
       }
     });
     if (!Number.isInteger(maxIterations) || maxIterations < 1) {

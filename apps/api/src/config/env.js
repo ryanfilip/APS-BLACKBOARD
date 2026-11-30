@@ -12,12 +12,8 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  const details = parsed.error.issues
-    .map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
-    .join('\n');
-  throw new Error(
-    `Variáveis de ambiente inválidas ou ausentes (confira apps/api/.env):\n${details}`,
-  );
+  const details = parsed.error.issues.map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`).join('\n');
+  throw new Error(`Variáveis de ambiente inválidas ou ausentes (confira apps/api/.env):\n${details}`);
 }
 
 export const env = Object.freeze(parsed.data);

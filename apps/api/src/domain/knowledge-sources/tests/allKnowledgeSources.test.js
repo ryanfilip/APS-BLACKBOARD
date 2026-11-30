@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Blackboard } from '../../blackboard/Blackboard.js';
-import { KS1_Hardware, KS2_Network, KS3_OperatingSystem, KS4_Software, KS5_Security, KnowledgeSource } from '../index.js';
+import {
+  KS1_Hardware,
+  KS2_Network,
+  KS3_OperatingSystem,
+  KS4_Software,
+  KS5_Security,
+  KnowledgeSource,
+} from '../index.js';
 
 const allKnowledgeSources = () => [
   new KS1_Hardware(),
@@ -28,7 +35,12 @@ describe('as 5 Knowledge Sources juntas', () => {
     const triggered = allKnowledgeSources().filter((ks) => ks.canExecute(bb));
     triggered.forEach((ks) => ks.execute(bb));
 
-    expect(triggered.map((ks) => ks.name)).toEqual(['KS1_Hardware', 'KS2_Network', 'KS3_OperatingSystem', 'KS4_Software']);
+    expect(triggered.map((ks) => ks.name)).toEqual([
+      'KS1_Hardware',
+      'KS2_Network',
+      'KS3_OperatingSystem',
+      'KS4_Software',
+    ]);
     expect(new Set(bb.hypotheses.map((h) => h.source))).toEqual(new Set(triggered.map((ks) => ks.name)));
     expect(allKnowledgeSources().some((ks) => ks.canExecute(bb))).toBe(false);
 

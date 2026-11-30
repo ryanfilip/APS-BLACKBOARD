@@ -8,7 +8,13 @@ const { db, fakePrisma } = vi.hoisted(() => {
   const fakePrisma = {
     incident: {
       create: async ({ data }) => {
-        const record = { id: `inc-${db.incidents.length + 1}`, status: 'OPEN', createdAt: tick(), updatedAt: tick(), ...data };
+        const record = {
+          id: `inc-${db.incidents.length + 1}`,
+          status: 'OPEN',
+          createdAt: tick(),
+          updatedAt: tick(),
+          ...data,
+        };
         db.incidents.push(record);
         return record;
       },
@@ -28,9 +34,8 @@ const { db, fakePrisma } = vi.hoisted(() => {
         return record;
       },
       findFirst: async ({ where }) =>
-        db.diagnoses
-          .filter((r) => r.incidentId === where.incidentId)
-          .sort((a, b) => b.createdAt - a.createdAt)[0] ?? null,
+        db.diagnoses.filter((r) => r.incidentId === where.incidentId).sort((a, b) => b.createdAt - a.createdAt)[0] ??
+        null,
     },
     user: {},
   };
@@ -42,7 +47,9 @@ vi.mock('../infra/database/prisma/client.js', () => ({ prisma: fakePrisma, defau
 const { default: app } = await import('../app.js');
 const { jwtTokenService } = await import('../infra/security/JwtTokenService.js');
 
-const auth = (id) => ({ Authorization: `Bearer ${jwtTokenService.sign({ sub: id, email: `${id}@exemplo.com`, role: 'USER' })}` });
+const auth = (id) => ({
+  Authorization: `Bearer ${jwtTokenService.sign({ sub: id, email: `${id}@exemplo.com`, role: 'USER' })}`,
+});
 
 const createIncident = async (userId, overrides = {}) => {
   const response = await request(app)
@@ -83,7 +90,10 @@ describe('POST /api/incidents/:id/diagnose e GET /api/incidents/:id/diagnosis', 
       finishedBy: 'NO_MORE_ACTIONS',
     });
     expect(diagnosis.state.incident.title).toBe('Computador com problemas');
-    expect([...new Set(diagnosis.state.hypotheses.map((h) => h.source))].sort()).toEqual(['KS1_Hardware', 'KS2_Network']);
+    expect([...new Set(diagnosis.state.hypotheses.map((h) => h.source))].sort()).toEqual([
+      'KS1_Hardware',
+      'KS2_Network',
+    ]);
 
     expect(db.diagnoses).toHaveLength(1);
     expect(db.diagnoses[0].state).toEqual(diagnosis.state);

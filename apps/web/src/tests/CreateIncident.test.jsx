@@ -22,7 +22,14 @@ describe('CreateIncident', () => {
 
   it('em /incidents/:id/edit, carrega o chamado, salva com PUT e volta para os detalhes', async () => {
     api.get.mockResolvedValue({
-      data: { incident: { id: 'inc-1', title: 'Monitor sem imagem', description: 'A tela fica preta o tempo todo.', equipment: 'Monitor LG' } },
+      data: {
+        incident: {
+          id: 'inc-1',
+          title: 'Monitor sem imagem',
+          description: 'A tela fica preta o tempo todo.',
+          equipment: 'Monitor LG',
+        },
+      },
     });
     api.put.mockResolvedValue({ data: {} });
 

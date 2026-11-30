@@ -12,12 +12,18 @@ describeKeywordKnowledgeSource({
     expected: [
       {
         description: 'Possível infecção por malware',
-        confidence: 70,
+        confidence: 85,
         symptoms: ['vírus', 'pop-up', 'bloqueado'],
       },
-      { description: 'Política de permissões restritiva', confidence: 60, symptoms: ['acesso negado', 'bloqueado'] },
-      { description: 'Firewall bloqueando serviço', confidence: 60, symptoms: ['acesso negado', 'bloqueado'] },
+      { description: 'Política de permissões restritiva', confidence: 70, symptoms: ['acesso negado', 'bloqueado'] },
+      { description: 'Firewall bloqueando serviço', confidence: 70, symptoms: ['acesso negado', 'bloqueado'] },
     ],
+  },
+  refutationScenario: {
+    description: 'Sem vírus detectado, mas o arquivo está bloqueado',
+    hypothesis: 'Possível infecção por malware',
+    phrase: 'sem virus',
+    confidence: 40,
   },
 });
 
@@ -38,5 +44,16 @@ describe('KS5_Security (casos específicos)', () => {
     ks.execute(bb);
 
     expect(bb.hypotheses.map((h) => h.description)).toEqual(['Política de permissões restritiva']);
+  });
+
+  it('reconhece "permissões" (plural) e "popup" sem hífen', () => {
+    const permissions = makeBlackboard({ description: 'Não tenho permissões nessa pasta' });
+    const popup = makeBlackboard({ description: 'Aparece um popup estranho' });
+
+    ks.execute(permissions);
+    ks.execute(popup);
+
+    expect(permissions.hypotheses.map((h) => h.description)).toEqual(['Política de permissões restritiva']);
+    expect(popup.hypotheses.map((h) => h.description)).toEqual(['Possível infecção por malware']);
   });
 });

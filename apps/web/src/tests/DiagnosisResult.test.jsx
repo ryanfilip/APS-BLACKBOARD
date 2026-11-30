@@ -25,13 +25,37 @@ const diagnosis = {
     // Fora de ordem de propósito: a tela deve ordenar por confiança (maior primeiro).
     hypotheses: [
       { id: 'h1', description: 'Perda de pacotes na rede', source: 'KS2_Network', confidence: 50, status: 'OPEN' },
-      { id: 'h2', description: 'Possível falha ou sobrecarga na memória RAM', source: 'KS1_Hardware', confidence: 70, status: 'OPEN' },
+      {
+        id: 'h2',
+        description: 'Possível falha ou sobrecarga na memória RAM',
+        source: 'KS1_Hardware',
+        confidence: 70,
+        status: 'OPEN',
+      },
     ],
     evidences: [
-      { id: 'e1', description: "Sintoma 'internet' relatado", supports: 'h1', polarity: 'SUPPORTS', source: 'KS2_Network' },
-      { id: 'e2', description: "Sintoma 'lento' relatado", supports: 'h2', polarity: 'SUPPORTS', source: 'KS1_Hardware' },
+      {
+        id: 'e1',
+        description: "Sintoma 'internet' relatado",
+        supports: 'h1',
+        polarity: 'SUPPORTS',
+        source: 'KS2_Network',
+      },
+      {
+        id: 'e2',
+        description: "Sintoma 'lento' relatado",
+        supports: 'h2',
+        polarity: 'SUPPORTS',
+        source: 'KS1_Hardware',
+      },
       { id: 'e3', description: "Sintoma 'ram' relatado", supports: 'h2', polarity: 'SUPPORTS', source: 'KS1_Hardware' },
-      { id: 'e4', description: 'Teste de memória sem falhas', supports: 'h2', polarity: 'REFUTES', source: 'KS1_Hardware' },
+      {
+        id: 'e4',
+        description: 'Teste de memória sem falhas',
+        supports: 'h2',
+        polarity: 'REFUTES',
+        source: 'KS1_Hardware',
+      },
     ],
   },
 };
@@ -194,7 +218,9 @@ describe('DiagnosisResult', () => {
         state: {
           ...diagnosis.state,
           hypotheses: diagnosis.state.hypotheses.map((h) =>
-            h.id === 'h2' ? { ...h, status: 'CONFIRMED', reviewedBy: 'Téo', reviewedAt: '2026-11-21T10:00:00.000Z' } : h,
+            h.id === 'h2'
+              ? { ...h, status: 'CONFIRMED', reviewedBy: 'Téo', reviewedAt: '2026-11-21T10:00:00.000Z' }
+              : h,
           ),
         },
       };
@@ -205,7 +231,9 @@ describe('DiagnosisResult', () => {
       fireEvent.click(within(ram).getByRole('button', { name: /^Confirmar/ }));
 
       expect(await within(ram).findByText('Confirmada')).toBeTruthy();
-      expect(api.patch).toHaveBeenCalledWith('/incidents/inc-1/diagnoses/diag-1/hypotheses/h2', { status: 'CONFIRMED' });
+      expect(api.patch).toHaveBeenCalledWith('/incidents/inc-1/diagnoses/diag-1/hypotheses/h2', {
+        status: 'CONFIRMED',
+      });
       expect(within(ram).getByText(/Revisada por Téo/)).toBeTruthy();
       expect(within(ram).getByRole('button', { name: /^Reabrir/ })).toBeTruthy();
     });

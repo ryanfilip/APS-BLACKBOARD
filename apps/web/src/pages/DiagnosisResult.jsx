@@ -105,10 +105,9 @@ export default function DiagnosisResult() {
     setReviewError('');
     setReviewingId(hypothesisId);
     try {
-      const { data } = await api.patch(
-        `/incidents/${id}/diagnoses/${diagnosis.id}/hypotheses/${hypothesisId}`,
-        { status },
-      );
+      const { data } = await api.patch(`/incidents/${id}/diagnoses/${diagnosis.id}/hypotheses/${hypothesisId}`, {
+        status,
+      });
       setDiagnosis(data.diagnosis);
     } catch (err) {
       setReviewError(err.response?.data?.error ?? 'Não foi possível revisar a hipótese.');

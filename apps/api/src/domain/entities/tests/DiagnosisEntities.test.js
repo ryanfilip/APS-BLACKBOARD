@@ -78,7 +78,7 @@ describe('Evidence', () => {
   });
 
   it('a polaridade é obrigatória (não há valor padrão)', () => {
-    const { polarity, ...withoutPolarity } = base;
+    const { polarity: _polarity, ...withoutPolarity } = base;
 
     expect(() => new Evidence(withoutPolarity)).toThrow(ValidationError);
   });

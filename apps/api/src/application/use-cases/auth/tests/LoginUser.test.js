@@ -27,9 +27,9 @@ describe('LoginUser', () => {
 
   it('lança InvalidCredentialsError quando a senha não confere', async () => {
     const { useCase } = build({ user: storedUser, matches: false });
-    await expect(
-      useCase.execute({ email: 'ana@exemplo.com', password: 'errada' }),
-    ).rejects.toBeInstanceOf(InvalidCredentialsError);
+    await expect(useCase.execute({ email: 'ana@exemplo.com', password: 'errada' })).rejects.toBeInstanceOf(
+      InvalidCredentialsError,
+    );
   });
 
   it('retorna { user, token } com credenciais corretas', async () => {

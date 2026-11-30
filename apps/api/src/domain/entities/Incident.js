@@ -83,9 +83,7 @@ export class Incident {
       throw new ValidationError(`Status inválido: ${status}`);
     }
     if (!this.canTransitionTo(status)) {
-      throw new InvalidStatusTransitionError(
-        `Não é possível mudar o status de ${this.status} para ${status}`,
-      );
+      throw new InvalidStatusTransitionError(`Não é possível mudar o status de ${this.status} para ${status}`);
     }
     this.status = status;
   }

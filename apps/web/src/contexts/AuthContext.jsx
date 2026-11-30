@@ -65,9 +65,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => clearSession(), [clearSession]);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>{children}</AuthContext.Provider>
   );
 }
 

@@ -1,0 +1,62 @@
+# TechDiagnose — ambiente completo com um comando:
+#
+#   docker compose up --build        # PostgreSQL + API + Web  ->  http://localhost:5173
+#   docker compose up -d postgres    # só o banco (para desenvolver com npm run dev:api / dev:web)
+#   docker compose down              # para tudo (o volume com os dados é mantido)
+#   docker compose down -v           # para tudo E apaga o banco
+#
+# Variáveis opcionais (arquivo .env na raiz, que não vai para o Git): POSTGRES_PORT, API_PORT, WEB_PORT, JWT_SECRET.
+name: techdiagnose
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: techdiagnose
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - techdiagnose-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d techdiagnose']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      # Dentro da rede do compose o banco se chama "postgres" (não "localhost").
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/techdiagnose?schema=public
+      # Valor de DESENVOLVIMENTO. Em qualquer ambiente real, defina JWT_SECRET no .env da raiz.
+      JWT_SECRET: ${JWT_SECRET:-segredo-apenas-para-desenvolvimento-troque-me}
+      JWT_EXPIRES_IN: 1d
+      CORS_ORIGIN: http://localhost:${WEB_PORT:-5173}
+      # "true" cria os usuários de demonstração (admin/tecnico/usuario@techdiagnose.com, senha 123456).
+      # O seed é idempotente. Use "false" para começar com o banco vazio.
+      SEED_ON_START: 'true'
+    ports:
+      - '${API_PORT:-3000}:3000'
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - '${WEB_PORT:-5173}:80'
+
+volumes:
+  techdiagnose-data:

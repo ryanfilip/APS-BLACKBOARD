@@ -172,7 +172,9 @@ export default function IncidentDetails() {
                       <div className="min-w-0 text-sm">
                         <p className="font-medium text-slate-900">
                           {formatDate(diagnosis.createdAt)}
-                          {index === 0 && <span className="ml-2 text-xs font-normal text-teal-700">(mais recente)</span>}
+                          {index === 0 && (
+                            <span className="ml-2 text-xs font-normal text-teal-700">(mais recente)</span>
+                          )}
                         </p>
                         <p className="text-slate-600">
                           {diagnosis.hypothesisCount} hipótese(s) · {diagnosis.iterations} iteração(ões) ·{' '}
@@ -242,7 +244,11 @@ export default function IncidentDetails() {
                 disabled={running}
                 className="rounded bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60"
               >
-                {running ? 'Executando...' : incident.diagnosisCount > 0 ? 'Diagnosticar Novamente' : 'Executar Diagnóstico'}
+                {running
+                  ? 'Executando...'
+                  : incident.diagnosisCount > 0
+                    ? 'Diagnosticar Novamente'
+                    : 'Executar Diagnóstico'}
               </button>
               {incident.diagnosisCount > 0 && (
                 <button

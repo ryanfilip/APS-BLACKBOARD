@@ -12,12 +12,18 @@ describeKeywordKnowledgeSource({
     expected: [
       {
         description: 'Possível falha ou sobrecarga na memória RAM',
-        confidence: 80,
+        confidence: 95,
         symptoms: ['lento', 'travando', 'memória', 'ram'],
       },
-      { description: 'Disco rígido com setores defeituosos', confidence: 60, symptoms: ['lento', 'travando'] },
-      { description: 'Superaquecimento do processador', confidence: 50, symptoms: ['travando'] },
+      { description: 'Disco rígido com setores defeituosos', confidence: 70, symptoms: ['lento', 'travando'] },
+      { description: 'Superaquecimento do processador', confidence: 55, symptoms: ['travando'] },
     ],
+  },
+  refutationScenario: {
+    description: 'O notebook não está aquecendo',
+    hypothesis: 'Superaquecimento do processador',
+    phrase: 'nao esta aquecendo',
+    confidence: 25,
   },
 });
 
@@ -39,5 +45,36 @@ describe('KS1_Hardware (casos específicos)', () => {
       'Disco rígido com setores defeituosos',
       'Superaquecimento do processador',
     ]);
+  });
+
+  it('reconhece flexões e plurais: "lentas", "travou", "desligou", "aquecimento"', () => {
+    const bb = makeBlackboard({
+      description: 'As máquinas ficaram lentas, uma travou e outra desligou por aquecimento',
+    });
+
+    ks.execute(bb);
+
+    const evidences = bb.evidences.map((e) => e.description);
+    expect(evidences).toEqual(
+      expect.arrayContaining([
+        "Sintoma 'lento' relatado",
+        "Sintoma 'travando' relatado",
+        "Sintoma 'desliga' relatado",
+        "Sintoma 'aquecendo' relatado",
+      ]),
+    );
+  });
+
+  it('palavra-chave no equipamento pesa mais (+20) que na descrição (+15)', () => {
+    const inDescription = makeBlackboard({ description: 'O notebook está lento', equipment: 'Notebook Dell' });
+    const inEquipment = makeBlackboard({ description: 'Preciso de ajuda com o aparelho', equipment: 'Notebook lento' });
+
+    ks.execute(inDescription);
+    ks.execute(inEquipment);
+
+    const ram = (bb) => bb.hypotheses.find((h) => h.description === 'Possível falha ou sobrecarga na memória RAM');
+    expect(ram(inDescription).confidence).toBe(55);
+    expect(ram(inEquipment).confidence).toBe(60);
+    expect(inEquipment.evidences.map((e) => e.description)).toContain("Equipamento indica 'lento'");
   });
 });

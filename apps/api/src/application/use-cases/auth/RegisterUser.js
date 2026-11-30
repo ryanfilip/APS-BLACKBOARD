@@ -15,7 +15,9 @@ export class RegisterUser {
       throw new ValidationError(`A senha deve ter no mínimo ${MIN_PASSWORD_LENGTH} caracteres`);
     }
 
-    const normalizedEmail = String(email ?? '').trim().toLowerCase();
+    const normalizedEmail = String(email ?? '')
+      .trim()
+      .toLowerCase();
 
     const existing = await this.userRepository.findByEmail(normalizedEmail);
     if (existing) {
