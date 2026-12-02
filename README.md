@@ -1,63 +1,92 @@
-# TechDiagnose
+<div align="center">
 
-Sistema de diagnóstico de problemas de TI construído sobre o padrão arquitetural **Blackboard (Quadro-Negro)**.
-Projeto acadêmico da disciplina de Arquitetura e Padrões de Software (CEFET/RJ).
+# 🩺 TechDiagnose
 
-> **Estado atual:** Blocos 1 a 8 concluídos. O usuário se cadastra, relata um problema, executa o diagnóstico e vê as
-> hipóteses ordenadas por confiança, cada uma com suas evidências. O técnico atende a fila de chamados, muda o status
-> e confirma ou descarta hipóteses; o administrador gerencia os papéis.
-> Veja [Onde estamos](#13-onde-estamos) e [O que falta implementar](#14-o-que-falta-implementar).
+**Diagnóstico de problemas de TI construído sobre o padrão arquitetural Blackboard (Quadro-Negro).**
 
-Este documento foi escrito para quem está chegando agora no projeto. Se você só quer rodar tudo, vá direto para
-[Primeiros passos](#5-primeiros-passos-do-zero-ao-projeto-rodando). Se quer entender as ideias antes de mexer no código,
-leia na ordem: seções 1, 2 e 3.
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)](https://expressjs.com)
+[![Prisma](https://img.shields.io/badge/Prisma-5-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
+[![Vitest](https://img.shields.io/badge/Vitest-2-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev)
+[![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
-## Índice
+![Testes da API](https://img.shields.io/badge/testes_API-612_passando-brightgreen)
+![Testes do Web](https://img.shields.io/badge/testes_Web-60_passando-brightgreen)
+![Lint](https://img.shields.io/badge/ESLint-0_avisos-4B32C3?logo=eslint&logoColor=white)
 
-1. [A ideia do projeto](#1-a-ideia-do-projeto)
-2. [O padrão Blackboard em 5 minutos](#2-o-padrão-blackboard-em-5-minutos)
-3. [Exemplo completo de um diagnóstico](#3-exemplo-completo-de-um-diagnóstico)
-4. [Stack e requisitos](#4-stack-e-requisitos)
-5. [Primeiros passos (do zero ao projeto rodando)](#5-primeiros-passos-do-zero-ao-projeto-rodando)
-6. [Estrutura do repositório](#6-estrutura-do-repositório)
-7. [Arquitetura em camadas (e as regras para não quebrá-la)](#7-arquitetura-em-camadas-e-as-regras-para-não-quebrá-la)
-8. [Como uma requisição percorre o sistema](#8-como-uma-requisição-percorre-o-sistema)
-9. [API HTTP](#9-api-http)
-10. [Banco de dados](#10-banco-de-dados)
-11. [Frontend](#11-frontend)
-12. [Testes](#12-testes)
-13. [Onde estamos](#13-onde-estamos)
-14. [O que falta implementar](#14-o-que-falta-implementar)
-15. [Guias práticos (receitas)](#15-guias-práticos-receitas)
-16. [Convenções do projeto](#16-convenções-do-projeto)
-17. [Armadilhas conhecidas](#17-armadilhas-conhecidas)
-18. [Solução de problemas](#18-solução-de-problemas)
-19. [Glossário](#19-glossário)
-20. [Referências](#20-referências)
+*Trabalho Final da disciplina de Arquitetura e Padrões de Software, CEFET/RJ.*
 
+</div>
 
 ---
-
-## 1. A ideia do projeto
 
 Imagine o balcão de suporte de uma empresa. Alguém chega e diz: *"meu computador está lento e estou sem internet"*.
 Um bom time de suporte não responde com uma única pessoa: o técnico de hardware pensa em memória e disco, o de rede
 pensa em DNS e placa de rede, e cada um aponta suspeitas e o que o levou a suspeitar.
 
-O **TechDiagnose** simula isso:
+O **TechDiagnose** simula exatamente isso com software: um conjunto de **especialistas independentes** (as *Knowledge
+Sources*) analisa o relato do usuário e escreve suas conclusões em um **quadro-negro compartilhado** (o *Blackboard*),
+enquanto um **coordenador** (o *Control Component*) decide quem fala a cada rodada. O resultado são hipóteses de causa
+ordenadas por confiança, cada uma com as evidências que a apoiam ou a refutam.
+
+### ✨ Destaques
+
+- 🧩 **Padrão Blackboard fiel ao livro:** Blackboard, 5 Knowledge Sources e Control Component, com as regras de
+  comunicação garantidas por testes automatizados.
+- 🔎 **Diagnóstico progressivo:** a cada iteração uma especialista acrescenta hipóteses e evidências ao quadro; o loop
+  termina sozinho quando ninguém tem mais nada a acrescentar.
+- ⚖️ **Evidências que apoiam (`SUPPORTS`) e que refutam (`REFUTES`):** "a internet está funcionando" derruba a confiança
+  das hipóteses de rede.
+- 👥 **Três papéis** (`USER`, `TECH`, `ADMIN`) com fila de atendimento, máquina de estados do chamado e revisão humana
+  das hipóteses.
+- 🏛️ **Arquitetura em camadas** (Clean/Hexagonal): o domínio não conhece Express, Prisma nem bcrypt, e um teste falha
+  se isso mudar.
+- ✅ **672 testes automatizados** (612 na API e 60 no Web), ESLint, Prettier, CI no GitHub Actions e
+  `docker compose up` para subir tudo.
+
+## 📑 Índice
+
+1. [A ideia do projeto](#ideia)
+2. [O padrão Blackboard em 5 minutos](#blackboard)
+3. [Exemplo completo de um diagnóstico](#exemplo)
+4. [Stack e requisitos](#stack)
+5. [Como rodar o projeto do zero](#como-rodar)
+6. [Estrutura do repositório](#estrutura)
+7. [Arquitetura em camadas](#camadas)
+8. [Como uma requisição percorre o sistema](#requisicao)
+9. [API HTTP](#api)
+10. [Banco de dados](#banco)
+11. [Frontend](#frontend)
+12. [Testes e qualidade](#testes)
+13. [Convenções do projeto](#convencoes)
+14. [Glossário](#glossario)
+15. [Referências](#referencias)
+16. [Autores](#autores)
+
+---
+
+<a id="ideia"></a>
+
+## 1. 💡 A ideia do projeto
+
+O fluxo completo é simples:
 
 1. O usuário **relata um incidente** com três informações: título, descrição e equipamento.
-2. Um conjunto de **especialistas de software** (as Knowledge Sources) analisa o relato.
-3. Cada especialista levanta **hipóteses de causa** ("Possível falha ou sobrecarga na memória RAM"),
-   com um **nível de confiança** (50 a 90%) e **evidências** ("Sintoma 'lento' relatado").
+2. As **Knowledge Sources** analisam o relato (descrição + equipamento).
+3. Cada uma levanta **hipóteses de causa** ("Possível falha ou sobrecarga na memória RAM") com um **nível de confiança**
+   (0 a 95%) e **evidências** ("Sintoma 'lento' relatado").
 4. O sistema mostra o resultado: hipóteses ordenadas da mais para a menos provável.
+5. A equipe de suporte atende o chamado, muda o status e **confirma ou descarta** as hipóteses.
 
 ### O que este projeto é (e o que não é)
 
-- **É** uma demonstração prática e fiel do padrão Blackboard, com arquitetura em camadas e bastante teste automatizado.
-- **Não é** um sistema de IA. As regras dos especialistas são **palavras-chave simples** de propósito: o objetivo
-  acadêmico é a arquitetura (quem conversa com quem, quem decide o quê), não a sofisticação do diagnóstico.
-  Melhorar as regras é bem-vindo, mas sem quebrar a arquitetura (veja [Convenções](#16-convenções-do-projeto)).
+- **É** uma demonstração prática e fiel do padrão Blackboard, com arquitetura em camadas e ampla cobertura de testes.
+- **Não é** um sistema de IA. As regras dos especialistas são **palavras-chave** de propósito: o objetivo acadêmico é
+  a arquitetura (quem conversa com quem, quem decide o quê), não a sofisticação do diagnóstico.
 
 ### Quem usa
 
@@ -67,12 +96,32 @@ O **TechDiagnose** simula isso:
 | `TECH` | Equipe de suporte: vê a **fila com os chamados de todos**, muda o status (Aberto → Em andamento → Resolvido) e **confirma ou descarta hipóteses** do diagnóstico (a revisão é gravada no quadro como evidência). |
 | `ADMIN` | Tudo do `TECH`, mais **gerenciar os papéis** dos usuários e excluir qualquer chamado. |
 
-Regra de segurança importante: **um `USER` nunca vê nem executa nada sobre incidentes de outro usuário** (a resposta é
-404, para não revelar que o incidente existe). `TECH` e `ADMIN` enxergam todos.
+### Funcionalidades
+
+- 🔐 Cadastro, login e sessão com JWT; rotas protegidas por papel.
+- 📝 Relato, edição, exclusão e detalhes de incidentes.
+- 📄 Lista de chamados com **paginação, busca (título/equipamento) e filtro por status**.
+- 🧠 Execução do diagnóstico, **histórico** de diagnósticos por incidente e tela de resultado com hipóteses ordenadas
+  por confiança, barras de progresso e evidências com selos **Apoia** / **Refuta**.
+- 🛠️ Fila de atendimento para `TECH`/`ADMIN`, com máquina de estados do chamado e revisão de hipóteses.
+- 👑 Tela **Gerenciar Usuários** para o `ADMIN`.
+- 🐳 `docker compose`, CI (GitHub Actions), ESLint e Prettier.
+
+### 🛡️ Segurança e isolamento de dados
+
+- **Um `USER` nunca vê nem executa nada sobre incidentes de outro usuário.** A resposta é **404** (e não 403), para não
+  revelar que o incidente existe. `TECH` e `ADMIN` enxergam todos.
+- Todo acesso a incidente ou diagnóstico usa o `userId` do **token**, nunca do corpo da requisição.
+- Senhas guardadas com **bcrypt**; sessão com **JWT** assinado; entradas validadas com **Zod**.
+- Os repositórios recusam consultas sem `userId`/`incidentId`, porque um filtro `undefined` no Prisma seria ignorado e
+  devolveria dados de todos os usuários.
+- Segredos ficam no `.env`, que não vai para o repositório.
 
 ---
 
-## 2. O padrão Blackboard em 5 minutos
+<a id="blackboard"></a>
+
+## 2. 🧠 O padrão Blackboard em 5 minutos
 
 ### A analogia
 
@@ -116,19 +165,21 @@ nada a acrescentar.
 | **Hypothesis** (hipótese) | `id`, `description`, `source`, `confidence` (0 a 100), `status` (`OPEN`, `CONFIRMED`, `REJECTED`) | Uma suspeita de causa. `source` é a KS que a gerou (ex.: `KS1_Hardware`). |
 | **Evidence** (evidência) | `id`, `description`, `supports` (id da hipótese), `polarity` (`SUPPORTS` ou `REFUTES`), `source` | O que justifica a hipótese (apoia) ou a enfraquece (refuta). |
 
-### As regras de ouro (não as quebre)
+### As regras de ouro
 
 1. **KS nunca chamam outras KS.** Só leem e escrevem no Blackboard.
 2. **O Control Component não sabe nada de TI.** Nada de `if (sintoma === 'travando')`. Ele só chama `canExecute()` e
    `execute()`. Um teste automatizado falha se uma palavra-chave de TI aparecer no código dele.
 3. **O Blackboard é memória.** Uma instância nova por diagnóstico. Só vai ao banco no final, como JSON
    (`Blackboard.getState()` → coluna `Diagnosis.state`).
-4. **Toda KS precisa parar de poder executar depois de rodar** (`canExecute` vira `false` quando as hipóteses dela já
-   estão no quadro). Sem isso o loop não termina; por segurança o Control corta em `maxIterations` (padrão 10).
+4. **Toda KS para de poder executar depois de rodar** (`canExecute` vira `false` quando as hipóteses dela já estão no
+   quadro). Sem isso o loop não termina; por segurança o Control corta em `maxIterations` (padrão 10).
 
 ---
 
-## 3. Exemplo completo de um diagnóstico
+<a id="exemplo"></a>
+
+## 3. 🔬 Exemplo completo de um diagnóstico
 
 Incidente relatado:
 
@@ -148,17 +199,44 @@ Resultado final (a tela de diagnóstico mostra as hipóteses ordenadas por confi
 
 | Hipótese | Origem | Confiança | Evidência |
 |---|---|---|---|
-| Possível falha ou sobrecarga na memória RAM | KS1_Hardware | 50% | Sintoma 'lento' relatado |
-| Disco rígido com setores defeituosos | KS1_Hardware | 50% | Sintoma 'lento' relatado |
-| Perda de pacotes na rede | KS2_Network | 50% | Sintoma 'internet' relatado |
-| Falha na placa de rede ou driver | KS2_Network | 50% | Sintoma 'internet' relatado |
+| Possível falha ou sobrecarga na memória RAM | KS1_Hardware | 55% | Sintoma 'lento' relatado |
+| Disco rígido com setores defeituosos | KS1_Hardware | 55% | Sintoma 'lento' relatado |
+| Perda de pacotes na rede | KS2_Network | 55% | Sintoma 'internet' relatado |
+| Falha na placa de rede ou driver | KS2_Network | 55% | Sintoma 'internet' relatado |
 
-**Como a confiança é calculada hoje:** 50% com uma palavra-chave encontrada, **+10% para cada palavra a mais**,
-limitado a 90%. Por isso o exemplo acima ficou todo em 50%. Já "Tela azul toda vez que ligo o Windows, depois da
-atualização" gera, só na KS3, "Driver desatualizado" com 70% (casou "tela azul", "atualização" e "windows") e as outras
-duas hipóteses com 60%.
+### Como a confiança é calculada
 
-Formato salvo no banco (`Diagnosis.state`, resultado de `Blackboard.getState()`), abreviado:
+| Parte | Valor |
+|---|---|
+| Base de toda hipótese gerada | 40 |
+| Cada palavra-chave encontrada na **descrição** | +15 |
+| Cada palavra-chave encontrada no **equipamento** (campo estruturado, pesa mais) | +20 |
+| Palavra que aparece nos dois campos | soma os dois bônus (+35) |
+| Cada frase **refutadora** presente no relato | −30 |
+| Limites | mínimo 0, máximo 95 |
+
+O teto é 95 porque uma regra automática nunca tem certeza absoluta: quem "confirma" é a revisão humana (`CONFIRMED`).
+Por isso o exemplo acima ficou todo em 55% (40 + 15). Já "Tela azul toda vez que ligo o Windows, depois da atualização"
+gera, só na KS3, "Driver desatualizado" com 85% (casou "tela azul", "atualização" e "windows") e as outras duas
+hipóteses com 70%.
+
+### Evidências que refutam
+
+Cada regra de uma KS pode declarar `refutedBy`, uma lista de frases que contradizem a hipótese. Com o relato
+*"A internet está funcionando, mas o site não abre"*, a KS2 ainda levanta "Perda de pacotes na rede" (a palavra
+"internet" aparece), mas grava a evidência `Relato contradiz a hipótese: 'internet esta funcionando'` com polaridade
+`REFUTES`, e a confiança cai de 55% para **25%**. A hipótese de DNS ("site não abre") não é afetada.
+
+### Variações do português
+
+Cada KS declara, além das palavras-chave, as **variações** aceitas: "lentas" e "lentidão" valem como "lento"; "travou" e
+"congelou" valem como "travando". A evidência sempre usa a palavra-chave canônica. A análise também aceita sozinha
+plural simples (`-s`/`-es`/`-ões`), hífen opcional ("wifi", "wi fi" e "wi-fi"), acentos e maiúsculas. A palavra precisa
+aparecer **inteira**: "ram" não casa com "programa".
+
+### Formato salvo no banco
+
+`Diagnosis.state`, resultado de `Blackboard.getState()`, abreviado:
 
 ```json
 {
@@ -167,7 +245,7 @@ Formato salvo no banco (`Diagnosis.state`, resultado de `Blackboard.getState()`)
     { "id": "…", "description": "Incidente relatado — Título: Computador com problemas | Equipamento: Desktop Dell | Descrição: Computador lento e sem internet", "createdAt": "2026-11-20T10:00:00.000Z" }
   ],
   "hypotheses": [
-    { "id": "h-1", "description": "Possível falha ou sobrecarga na memória RAM", "source": "KS1_Hardware", "confidence": 50, "status": "OPEN" }
+    { "id": "h-1", "description": "Possível falha ou sobrecarga na memória RAM", "source": "KS1_Hardware", "confidence": 55, "status": "OPEN" }
   ],
   "evidences": [
     { "id": "…", "description": "Sintoma 'lento' relatado", "supports": "h-1", "polarity": "SUPPORTS", "source": "KS1_Hardware" }
@@ -175,11 +253,11 @@ Formato salvo no banco (`Diagnosis.state`, resultado de `Blackboard.getState()`)
 }
 ```
 
-Quer brincar com isso sem subir banco nem servidor? Veja o [playground](#155-experimentar-o-motor-sem-banco-nem-servidor).
-
 ---
 
-## 4. Stack e requisitos
+<a id="stack"></a>
+
+## 4. 🧰 Stack e requisitos
 
 | Parte | Tecnologias |
 |---|---|
@@ -187,94 +265,113 @@ Quer brincar com isso sem subir banco nem servidor? Veja o [playground](#155-exp
 | Backend (`apps/api`) | Node.js, Express 4, JavaScript (ESM, **sem TypeScript**), Prisma 5, PostgreSQL, Zod, bcrypt, jsonwebtoken |
 | Frontend (`apps/web`) | React 18, Vite 5, Tailwind CSS 3, React Router 6, Axios (JSX, **sem TypeScript**) |
 | Testes | Vitest nos dois apps; Supertest (HTTP) na API; Testing Library + jsdom no web |
+| Qualidade e DevOps | ESLint 9, Prettier 3, Docker Compose, GitHub Actions |
 
-**Você precisa ter instalado:**
+**Para rodar com Docker**, basta ter o Docker (com o Compose). **Para rodar sem Docker**, você precisa de:
 
 | Ferramenta | Versão | Conferir com |
 |---|---|---|
-| Node.js | 18 ou superior (recomendado 20 LTS) | `node -v` |
+| Node.js | 18.18 ou superior (recomendado 20 LTS) | `node -v` |
 | npm | 9 ou superior (vem com o Node) | `npm -v` |
 | PostgreSQL | 14 ou superior (local **ou** via Docker) | `docker --version` ou `psql --version` |
 | Git | qualquer versão recente | `git --version` |
 
 ---
 
-## 5. Primeiros passos (do zero ao projeto rodando)
+<a id="como-rodar"></a>
 
-Tempo estimado: 10 a 15 minutos. Os comandos abaixo são para Linux/macOS; as diferenças para Windows estão indicadas.
+## 5. 🚀 Como rodar o projeto do zero
 
-### 5.1 Obter o código e instalar as dependências
+Tempo estimado: 5 a 15 minutos. Os comandos são para Linux/macOS; no Windows, use o PowerShell (`Copy-Item` no lugar de
+`cp`) ou o Git Bash.
+
+### 5.1 Obter o código
 
 ```bash
 git clone <URL-DO-REPOSITORIO> techdiagnose     # ou extraia o .zip recebido
 cd techdiagnose
-npm install                                     # instala API e web de uma vez (workspaces)
 ```
 
-> O `bcrypt` usa um módulo nativo. Se a instalação falhar, veja [Solução de problemas](#18-solução-de-problemas).
+### 5.2 Caminho rápido: tudo com Docker Compose 🐳
 
-### 5.2 Subir o banco PostgreSQL
-
-**Opção A: Docker (mais simples).** Os valores abaixo já combinam com o `.env.example`:
+Um único comando sobe o **PostgreSQL, a API e o frontend**, aplica as migrations e cria os usuários de demonstração:
 
 ```bash
-docker run --name techdiagnose-pg \
-  -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=techdiagnose \
-  -p 5432:5432 -v techdiagnose-data:/var/lib/postgresql/data \
-  -d postgres:17
+docker compose up --build
 ```
 
-Depois de reiniciar o computador, religue o contêiner com `docker start techdiagnose-db`
-(rodar o `docker run` de novo daria erro de nome já em uso).
+Depois é só abrir **http://localhost:5173** e entrar com uma das [contas de demonstração](#contas-demo).
 
-**Opção B: PostgreSQL instalado na máquina.** Crie o usuário e o banco (ajuste os valores se quiser):
+| Comando | Para que serve |
+|---|---|
+| `docker compose up -d postgres` | Sobe **só o banco** (para desenvolver com `npm run dev:api` e `npm run dev:web`) |
+| `docker compose down` | Para tudo, mantendo os dados |
+| `docker compose down -v` | Para tudo **e apaga** o banco |
+
+Portas e segredo podem ser trocados em um `.env` na raiz (`POSTGRES_PORT`, `API_PORT`, `WEB_PORT`, `JWT_SECRET`).
+Se escolheu este caminho, pule para a [seção 5.6](#roteiro).
+
+### 5.3 Caminho manual (desenvolvimento)
+
+**a) Instalar as dependências** (API e web de uma vez, via workspaces):
 
 ```bash
-psql -U postgres -c "CREATE USER \"user\" WITH PASSWORD 'password';"
-psql -U postgres -c "CREATE DATABASE techdiagnose OWNER \"user\";"
+npm install
 ```
 
-### 5.3 Configurar as variáveis de ambiente
+**b) Subir o banco PostgreSQL**, de uma destas formas:
+
+- **Docker Compose:** `docker compose up -d postgres`
+- **Docker avulso:**
+
+  ```bash
+  docker run --name techdiagnose-pg \
+    -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=techdiagnose \
+    -p 5432:5432 -v techdiagnose-data:/var/lib/postgresql/data \
+    -d postgres:17
+  ```
+
+- **PostgreSQL instalado na máquina:** crie o usuário e o banco (ajuste os valores se quiser):
+
+  ```bash
+  psql -U postgres -c "CREATE USER \"user\" WITH PASSWORD 'password';"
+  psql -U postgres -c "CREATE DATABASE techdiagnose OWNER \"user\";"
+  ```
+
+**c) Configurar as variáveis de ambiente:**
 
 ```bash
-cp apps/api/.env.example apps/api/.env          # Windows (cmd): copy apps\api\.env.example apps\api\.env
-cp apps/web/.env.example apps/web/.env          # opcional
+cp apps/api/.env.example apps/api/.env          # Windows (PowerShell): Copy-Item apps/api/.env.example apps/api/.env
 ```
 
-Edite `apps/api/.env` conforme a tabela:
+Edite `apps/api/.env`:
 
 | Variável | Para que serve | Valor de desenvolvimento |
 |---|---|---|
 | `PORT` | Porta da API | `3000` (padrão se omitida) |
-| `DATABASE_URL` | Conexão com o PostgreSQL | `postgresql://user:password@localhost:5432/techdiagnose?schema=public` |
+| `DATABASE_URL` | Conexão com o PostgreSQL | Docker: `postgresql://postgres:postgres@localhost:5432/techdiagnose?schema=public` · PostgreSQL local: `postgresql://user:password@localhost:5432/techdiagnose?schema=public` |
 | `JWT_SECRET` | Segredo que assina os tokens de login | Qualquer texto longo e aleatório (veja abaixo) |
 | `JWT_EXPIRES_IN` | Validade do token | `1d` |
 | `CORS_ORIGIN` | Endereço do frontend que pode chamar a API | `http://localhost:5173` |
 
-Anatomia da `DATABASE_URL`: `postgresql://USUARIO:SENHA@HOST:PORTA/BANCO?schema=public`. Ela precisa bater com o
-que você criou no passo 5.2.
-
-Para gerar um `JWT_SECRET` decente:
+Para gerar um `JWT_SECRET`:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-A API **recusa subir** se alguma variável obrigatória faltar, com uma mensagem apontando qual. O arquivo `.env`
-está no `.gitignore`: **nunca o envie para o repositório.** O `apps/web/.env` é opcional: em desenvolvimento o Vite
-já encaminha `/api` para `http://localhost:3000` (proxy configurado em `apps/web/vite.config.js`).
+A API **recusa subir** se alguma variável obrigatória faltar, apontando qual. O `apps/web/.env` é opcional: em
+desenvolvimento o Vite já encaminha `/api` para `http://localhost:3000`.
 
-### 5.4 Criar as tabelas (Prisma)
+**d) Criar as tabelas e os usuários de demonstração:**
 
 ```bash
 npm run prisma:generate      # gera o cliente do Prisma a partir do schema.prisma
-npm run prisma:migrate       # aplica as migrations de apps/api/prisma/migrations
+npm run prisma:migrate       # aplica as 3 migrations (cria User, Incident e Diagnosis)
+npm run prisma:seed          # cria os usuários de teste (Admin, Tech, User) e chamados de exemplo
 ```
 
-Devem ser aplicadas 3 migrations (`init`, `add_incident`, `add_diagnosis`), criando as tabelas `User`, `Incident` e
-`Diagnosis`. Para olhar o banco numa interface web: `cd apps/api && npx prisma studio`.
-
-### 5.5 Subir a API e o frontend (dois terminais)
+**e) Subir a API e o frontend** (dois terminais):
 
 ```bash
 # terminal 1
@@ -284,18 +381,43 @@ npm run dev:api              # http://localhost:3000  (reinicia sozinha ao salva
 npm run dev:web              # http://localhost:5173
 ```
 
-Confira a API: abra `http://localhost:3000/api/health` no navegador. Deve responder `{"status":"ok"}`.
+Confira a API em `http://localhost:3000/api/health`: deve responder `{"status":"ok"}`.
 
-### 5.6 Roteiro de teste manual (valida tudo de ponta a ponta)
+<a id="contas-demo"></a>
 
-1. Abra `http://localhost:5173`. Você será levado ao login. Clique em **Criar conta** e cadastre-se.
-2. Na Dashboard, clique em **Relatar Novo Problema** e preencha, por exemplo:
+### 5.4 👤 Contas de demonstração
+
+O comando `npm run prisma:seed` (ou o `docker compose up`) já cria **um usuário de cada papel** e alguns chamados de
+exemplo:
+
+| E-mail | Senha | Papel |
+|---|---|---|
+| `admin@techdiagnose.com` | `123456` | `ADMIN` |
+| `tecnico@techdiagnose.com` | `123456` | `TECH` |
+| `usuario@techdiagnose.com` | `123456` | `USER` |
+
+O seed pode ser executado mais de uma vez sem duplicar nada. O cadastro pela tela cria sempre `USER`; o `ADMIN` promove
+outros usuários em **Gerenciar Usuários** (o novo papel vale a partir do **próximo login** do usuário promovido). A
+senha `123456` é só para demonstração.
+
+### 5.5 Rodar os testes
+
+```bash
+npm test                     # API + web. Não precisam de banco nem de servidor rodando.
+```
+
+<a id="roteiro"></a>
+
+### 5.6 🧪 Roteiro de teste manual
+
+1. Abra `http://localhost:5173` e entre como `usuario@techdiagnose.com` (ou clique em **Criar conta**).
+2. Clique em **Relatar Novo Problema** e preencha, por exemplo:
    - Título: `Computador com problemas`
    - Equipamento: `Desktop Dell`
-   - Descrição: `Computador lento e sem internet` (mínimos: título 3, equipamento 2, descrição 10 caracteres)
-3. De volta à Dashboard, veja a mensagem de sucesso e o card do chamado. Clique em **Executar Diagnóstico**.
-4. Você chega à tela de diagnóstico. Deve ver 4 hipóteses (2 da KS1_Hardware, 2 da KS2_Network), cada uma com 50%
-   e uma evidência (a tabela da [seção 3](#3-exemplo-completo-de-um-diagnóstico)).
+   - Descrição: `Computador lento e sem internet`
+3. Na Dashboard, clique em **Executar Diagnóstico** no card do chamado.
+4. Você chega à tela de diagnóstico com 4 hipóteses (2 da KS1_Hardware, 2 da KS2_Network), cada uma com 55% e uma
+   evidência (a tabela da [seção 3](#exemplo)).
 5. Teste outros relatos. Textos que ativam cada especialista:
 
 | Especialista | Exemplo de descrição |
@@ -305,64 +427,44 @@ Confira a API: abra `http://localhost:3000/api/health` no navegador. Deve respon
 | KS3_OperatingSystem | `Tela azul toda vez que ligo o Windows` |
 | KS4_Software | `O Excel está fechando sozinho e dá erro ao abrir a planilha` |
 | KS5_Security | `Arquivo bloqueado, acesso negado e um pop-up de vírus` |
+| Evidência que refuta (KS2) | `A internet está funcionando, mas o site não abre` (a hipótese de rede cai para 25% e ganha uma evidência **Refuta**) |
 
-### 5.7 Usuários de demonstração (seed) e papéis TECH/ADMIN
+6. Saia e entre como `tecnico@techdiagnose.com`: você verá a fila de todos os chamados, poderá mudar o status e
+   **confirmar ou descartar** hipóteses.
+7. Entre como `admin@techdiagnose.com` e abra **Gerenciar Usuários** para alterar papéis.
+8. Para testar a lista de chamados, crie mais de 10 chamados e experimente a busca, o filtro de status e os botões
+   **Anterior** / **Próxima**.
 
-O cadastro sempre cria `USER`. Para ter um usuário de cada papel e alguns chamados de exemplo, rode (com o banco já
-migrado):
-
-```bash
-npm run prisma:seed
-```
-
-| E-mail | Senha | Papel |
-|---|---|---|
-| `admin@techdiagnose.com` | `123456` | `ADMIN` |
-| `tecnico@techdiagnose.com` | `123456` | `TECH` |
-| `usuario@techdiagnose.com` | `123456` | `USER` |
-
-Pode rodar mais de uma vez: nada é duplicado. Depois, o ADMIN promove outros usuários pela tela **Gerenciar
-Usuários**. O novo papel vale a partir do **próximo login** do usuário promovido (o papel viaja no token).
-
-**Para quem está testando em outra máquina:**
-
-- Os logins acima são **os mesmos para todos**, porque estão definidos em `apps/api/prisma/seed.js`, que vai junto com o
-  repositório.
-- Mas **cada pessoa tem o próprio banco**: o sistema roda localmente, então usuários e chamados criados por você não
-  aparecem para os outros. Cada um precisa criar o banco, o próprio `apps/api/.env` (com a senha do PostgreSQL **da
-  sua máquina**; esse arquivo não vai para o Git) e rodar `prisma:generate`, `prisma:migrate` e `prisma:seed`.
-- Se um desses e-mails **já existir** no seu banco (por exemplo, cadastrado à mão), o seed **não altera a senha** dele.
-  Por isso, não use esses e-mails no cadastro manual.
-- A senha `123456` é só para demonstração. Não use esses usuários em um ambiente real.
-
-### 5.8 Rodar os testes
-
-```bash
-npm test                     # API + web. Não precisam de banco nem de servidor rodando.
-```
-
-### 5.9 Deu certo se...
+### ✅ Deu certo se...
 
 - [ ] `GET /api/health` responde `{"status":"ok"}`
-- [ ] Você consegue criar conta, entrar e sair
+- [ ] Você consegue entrar com as contas de demonstração (ou criar uma conta)
 - [ ] Um incidente criado aparece na Dashboard
-- [ ] "Executar Diagnóstico" leva à tela com hipóteses e barras de confiança
+- [ ] "Executar Diagnóstico" leva à tela com hipóteses, barras de confiança e evidências
 - [ ] `npm test` termina sem falhas
 
 ---
 
-## 6. Estrutura do repositório
+<a id="estrutura"></a>
+
+## 6. 🗂️ Estrutura do repositório
 
 ```text
 techdiagnose/
-├── package.json                 workspaces e scripts da raiz (dev:api, dev:web, test, prisma:*)
+├── package.json                 workspaces e scripts da raiz (dev:*, test, lint, format, prisma:*)
 ├── README.md                    este arquivo
+├── docker-compose.yml           PostgreSQL + API + Web com um comando (Dockerfiles em apps/api e apps/web)
+├── eslint.config.mjs            regras do ESLint (flat config) para api e web
+├── .prettierrc.json             estilo do Prettier (e .prettierignore, .editorconfig)
+├── .github/workflows/ci.yml     CI: npm ci, lint, format:check, testes e build do web
 └── apps/
     ├── api/                     BACKEND (Express + Prisma), em ESM
     │   ├── .env.example
+    │   ├── Dockerfile
     │   ├── prisma/
     │   │   ├── schema.prisma    modelos User, Incident, Diagnosis
-    │   │   └── migrations/      uma pasta por mudança no banco (não edite as antigas)
+    │   │   ├── seed.js          usuários e chamados de demonstração
+    │   │   └── migrations/      uma pasta por mudança no banco
     │   └── src/
     │       ├── server.js        só chama app.listen
     │       ├── app.js           monta Express: cors, json, rotas em /api, errorHandler
@@ -374,48 +476,40 @@ techdiagnose/
     │       │   ├── knowledge-sources/
     │       │   │   ├── KnowledgeSource.js     classe base: canExecute() e execute()
     │       │   │   ├── KS1_Hardware/ ... KS5_Security/
-    │       │   │   ├── shared/keywordAnalysis.js   análise de palavras-chave comum às KS
+    │       │   │   ├── shared/keywordAnalysis.js   palavras-chave, variações, refutações e confiança
     │       │   │   └── index.js
     │       │   └── control/     ControlComponent.js
     │       ├── application/     CASOS DE USO e PORTAS (interfaces)
     │       │   ├── ports/       UserRepository, IncidentRepository, DiagnosisRepository, HashService, TokenService
-    │       │   └── use-cases/   auth/, incidents/, diagnosis/
+    │       │   └── use-cases/   auth/, incidents/, diagnosis/, users/
     │       ├── infra/           IMPLEMENTAÇÕES técnicas das portas
     │       │   ├── database/    client do Prisma e repositórios Prisma*
     │       │   └── security/    BcryptHashService, JwtTokenService
     │       └── interfaces/http/ ENTRADA HTTP
     │           ├── controllers/ traduzem HTTP <-> casos de uso
-    │           ├── middlewares/ authMiddleware, roleMiddleware, errorHandler
+    │           ├── middlewares/ authMiddleware, roleMiddleware, errorHandler, handleDomainError
     │           ├── routes/      *Routes.js e index.js (montagem das dependências)
     │           └── validators/  schemas Zod
     └── web/                     FRONTEND (React + Vite + Tailwind)
+        ├── Dockerfile, nginx.conf
         └── src/
             ├── main.jsx, App.jsx
-            ├── pages/           Login, Register, Dashboard, CreateIncident, IncidentList, DiagnosisResult
+            ├── pages/           Login, Register, Dashboard, CreateIncident, IncidentList,
+            │                    IncidentDetails, DiagnosisResult, AdminUsers
+            ├── components/      StatusBadge
             ├── routes/          AppRoutes.jsx, ProtectedRoute.jsx
             ├── contexts/        AuthContext.jsx (sessão do usuário)
-            ├── services/api.js instância do Axios (token JWT e tratamento de 401)
+            ├── services/api.js  instância do Axios (token JWT e tratamento de 401)
             └── tests/
 ```
 
 Os testes ficam em pastas `tests/` ao lado do código que testam (por exemplo `domain/blackboard/tests/`).
 
-### Mapa rápido: "preciso mexer em X, onde vou?"
-
-| Quero... | Vá para |
-|---|---|
-| Mudar regras/palavras-chave de um especialista | `domain/knowledge-sources/KS*/KS*.js` (constante `HYPOTHESIS_RULES`) |
-| Mudar como a confiança é calculada | `domain/knowledge-sources/shared/keywordAnalysis.js` (`calculateConfidence`) |
-| Mudar a ordem/prioridade dos especialistas | `application/use-cases/diagnosis/RunDiagnosis.js` (`createKnowledgeSources`) |
-| Mudar o loop do diagnóstico | `domain/control/ControlComponent.js` (com cuidado, veja [Convenções](#16-convenções-do-projeto)) |
-| Adicionar um endpoint | `interfaces/http/routes`, `controllers`, `application/use-cases` (veja [receita 15.2](#152-adicionar-um-endpoint-novo)) |
-| Mudar o banco | `prisma/schema.prisma` + migration (veja [receita 15.3](#153-alterar-o-banco-de-dados)) |
-| Mudar a tela de resultado | `apps/web/src/pages/DiagnosisResult.jsx` |
-| Mudar a lista de chamados | `apps/web/src/pages/IncidentList.jsx` |
-
 ---
 
-## 7. Arquitetura em camadas (e as regras para não quebrá-la)
+<a id="camadas"></a>
+
+## 7. 🏛️ Arquitetura em camadas
 
 O backend segue uma arquitetura em camadas (inspirada em Clean/Hexagonal Architecture). A ideia central: **o núcleo
 (domínio) não conhece o mundo externo.** Banco, HTTP e criptografia são detalhes plugados nas bordas.
@@ -450,12 +544,14 @@ ou outra camada.
 
 ---
 
-## 8. Como uma requisição percorre o sistema
+<a id="requisicao"></a>
+
+## 8. 🔄 Como uma requisição percorre o sistema
 
 Exemplo: o usuário clica em **Executar Diagnóstico**.
 
 1. `IncidentList.jsx` chama `api.post('/incidents/<id>/diagnose')` (Axios, que injeta o token JWT).
-2. O proxy do Vite encaminha para `POST http://localhost:3000/api/incidents/<id>/diagnose`.
+2. O proxy do Vite (ou o nginx, no Docker) encaminha para `POST /api/incidents/<id>/diagnose` na API.
 3. `authMiddleware` valida o token e preenche `req.user = { id, role, email }` (401 se inválido).
 4. `DiagnosisController.run` chama `RunDiagnosis.execute({ incidentId, userId })`. Não tem regra de negócio.
 5. `RunDiagnosis`:
@@ -470,7 +566,9 @@ Exemplo: o usuário clica em **Executar Diagnóstico**.
 
 ---
 
-## 9. API HTTP
+<a id="api"></a>
+
+## 9. 🌐 API HTTP
 
 Base: `http://localhost:3000/api`. Corpo e resposta em JSON. Rotas protegidas exigem o cabeçalho
 `Authorization: Bearer <token>` (o token vem do login/cadastro).
@@ -482,7 +580,7 @@ Base: `http://localhost:3000/api`. Corpo e resposta em JSON. Rotas protegidas ex
 | `POST /auth/login` | não | `{ email, password }` | `200 { user, token }` |
 | `GET /auth/me` | sim | | `200 { user }` |
 | `POST /incidents` | sim | `{ title, description, equipment }` | `201 { incident }` |
-| `GET /incidents` | sim | | `200 { incidents }` (mais recentes primeiro; `USER` vê só os seus, `TECH`/`ADMIN` veem todos, com `ownerName` e `diagnosisCount`) |
+| `GET /incidents` | sim | query: `page`, `limit`, `search`, `status` (opcionais; veja abaixo) | `200 { incidents, pagination }` (mais recentes primeiro; `USER` vê só os seus, `TECH`/`ADMIN` veem todos, com `ownerName` e `diagnosisCount`) |
 | `GET /incidents/:id` | sim | | `200 { incident }` (inclui `permissions: { canEdit, canDelete }` do usuário logado) |
 | `PUT /incidents/:id` | dono | `{ title, description, equipment }` | `200 { incident }` (só com status `OPEN`) |
 | `DELETE /incidents/:id` | dono ou ADMIN | | `204` (apaga também os diagnósticos; o dono só com status `OPEN`) |
@@ -495,20 +593,48 @@ Base: `http://localhost:3000/api`. Corpo e resposta em JSON. Rotas protegidas ex
 | `GET /users` | ADMIN | | `200 { users }` |
 | `PATCH /users/:id/role` | ADMIN | `{ role }` | `200 { user }` (o ADMIN não altera o próprio papel) |
 
-**Máquina de estados do chamado** (`domain/entities/Incident.js`, `STATUS_TRANSITIONS`):
-`OPEN → IN_PROGRESS` (técnico assume), `IN_PROGRESS → RESOLVED` (resolvido), `IN_PROGRESS → OPEN` (devolvido à fila),
-`RESOLVED → IN_PROGRESS` (reaberto). Qualquer outra transição responde 409.
+### Paginação, busca e filtro
 
-**Revisão de hipóteses:** o técnico atua como uma Knowledge Source humana. Confirmar grava no quadro uma evidência
-`SUPPORTS` de origem `Revisão técnica`; descartar grava uma `REFUTES`; reabrir remove a revisão. Só a revisão mais
-recente de cada hipótese fica no quadro, e a hipótese guarda `reviewedBy` e `reviewedAt`.
+Exemplo: `GET /incidents?page=2&limit=10&search=monitor&status=OPEN`.
+
+| Parâmetro | Padrão | Regra |
+|---|---|---|
+| `page` | `1` | inteiro ≥ 1 |
+| `limit` | `10` | inteiro de 1 a 50 |
+| `search` | (sem busca) | até 100 caracteres; procura em **título e equipamento**, sem diferenciar maiúsculas |
+| `status` | (todos) | `OPEN`, `IN_PROGRESS` ou `RESOLVED` |
+
+Parâmetros vazios (`?status=`) são ignorados; valores inválidos respondem 400 em português. A resposta traz
+`pagination: { page, limit, total, totalPages }`, em que `total` é a quantidade de chamados que atendem aos filtros (não
+só os da página). O escopo por dono continua valendo: o `total` de um `USER` conta apenas os chamados dele.
+
+### Máquina de estados do chamado
+
+Definida em `domain/entities/Incident.js` (`STATUS_TRANSITIONS`):
+
+| De | Para | Significado |
+|---|---|---|
+| `OPEN` | `IN_PROGRESS` | técnico assume o chamado |
+| `IN_PROGRESS` | `RESOLVED` | chamado resolvido |
+| `IN_PROGRESS` | `OPEN` | devolvido à fila |
+| `RESOLVED` | `IN_PROGRESS` | reaberto |
+
+Qualquer outra transição responde 409.
+
+### Revisão de hipóteses
+
+O técnico atua como uma **Knowledge Source humana**. Confirmar grava no quadro uma evidência `SUPPORTS` de origem
+`Revisão técnica`; descartar grava uma `REFUTES`; reabrir remove a revisão. Só a revisão mais recente de cada hipótese
+fica no quadro, e a hipótese guarda `reviewedBy` e `reviewedAt`.
+
+### Validação e formato das respostas
 
 Regras de validação: `name` mínimo 2; `email` válido; `password` mínimo 6; `title` mínimo 3; `description` mínimo 10;
 `equipment` mínimo 2.
 
 Formato de um `diagnosis`: `{ id, incidentId, state, iterations, finishedBy, createdAt }`, em que `finishedBy` é
 `"NO_MORE_ACTIONS"` (terminou naturalmente) ou `"MAX_ITERATIONS_REACHED"` (cortado pelo limite) e `state` é o JSON
-da [seção 3](#3-exemplo-completo-de-um-diagnóstico).
+da [seção 3](#exemplo).
 
 ### Erros
 
@@ -523,30 +649,11 @@ Sempre `{ "error": "mensagem em português" }`. Erros de validação trazem tamb
 | 409 | E-mail já cadastrado; transição de status não permitida; editar/excluir chamado que não está `OPEN` |
 | 500 | Erro inesperado (`{ "error": "Erro interno do servidor" }`; o detalhe vai para o log) |
 
-### Testando com curl
-
-```bash
-# cadastro (guarde o "token" da resposta)
-curl -s -X POST http://localhost:3000/api/auth/register -H "Content-Type: application/json" \
-  -d '{"name":"Ana","email":"ana@exemplo.com","password":"123456"}'
-
-export TOKEN="cole-o-token-aqui"
-
-# relatar um incidente (guarde o "id" da resposta)
-curl -s -X POST http://localhost:3000/api/incidents -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Computador com problemas","description":"Computador lento e sem internet","equipment":"Desktop Dell"}'
-
-# diagnosticar e consultar
-curl -s -X POST http://localhost:3000/api/incidents/<ID>/diagnose -H "Authorization: Bearer $TOKEN"
-curl -s http://localhost:3000/api/incidents/<ID>/diagnosis -H "Authorization: Bearer $TOKEN"
-```
-
-No Windows, use o Postman, Insomnia ou a extensão Thunder Client do VS Code.
-
 ---
 
-## 10. Banco de dados
+<a id="banco"></a>
+
+## 10. 🗄️ Banco de dados
 
 Três tabelas, em cadeia:
 
@@ -564,66 +671,63 @@ Pontos de atenção:
 
 - **O Blackboard não é uma tabela.** Fatos, hipóteses e evidências vivem dentro do JSON `Diagnosis.state`.
 - Um incidente pode ter **vários** diagnósticos (cada "Executar Diagnóstico" cria um novo); a leitura devolve o mais recente.
-- As chaves estrangeiras usam `ON DELETE RESTRICT`: não dá para apagar um usuário com incidentes nem um incidente com diagnósticos.
-- `Incident.status` hoje **nunca muda** depois de criado.
-
-### Fluxo para alterar o banco
-
-1. Edite `apps/api/prisma/schema.prisma`.
-2. Gere a migration (o `-w apps/api --` é necessário para o nome chegar ao Prisma):
-
-   ```bash
-   npm run prisma:migrate -w apps/api -- --name descricao_da_mudanca
-   ```
-
-3. Faça commit da nova pasta em `apps/api/prisma/migrations/`. **Nunca edite migrations antigas.**
-4. Seus colegas, ao atualizarem o código, rodam `npm run prisma:migrate` (aplica as novas).
-
-Para zerar o banco de desenvolvimento (apaga todos os dados): `cd apps/api && npx prisma migrate reset`.
+- As chaves estrangeiras usam `ON DELETE RESTRICT`: a exclusão de um incidente apaga seus diagnósticos na mesma
+  transação, e não é possível apagar um usuário que tenha incidentes.
+- O schema é gerenciado por **migrations versionadas** do Prisma (`apps/api/prisma/migrations`).
 
 ---
 
-## 11. Frontend
+<a id="frontend"></a>
 
-| Rota | Página | Protegida | O que faz |
+## 11. 🎨 Frontend
+
+| Rota | Página | Acesso | O que faz |
 |---|---|---|---|
-| `/login` | `Login.jsx` | não | Entrar |
-| `/register` | `Register.jsx` | não | Criar conta |
-| `/dashboard` | `Dashboard.jsx` | sim | Boas-vindas, botão "Relatar Novo Problema" e lista de chamados |
-| `/incidents/new` | `CreateIncident.jsx` | sim | Formulário de novo chamado |
-| `/incidents/:id/diagnosis` | `DiagnosisResult.jsx` | sim | Resultado do diagnóstico |
+| `/login` | `Login.jsx` | público | Entrar |
+| `/register` | `Register.jsx` | público | Criar conta |
+| `/dashboard` | `Dashboard.jsx` | logado | Boas-vindas, botão "Relatar Novo Problema" e lista de chamados (`IncidentList.jsx`) com busca, filtro de status e paginação |
+| `/incidents/new` | `CreateIncident.jsx` | logado | Formulário de novo chamado |
+| `/incidents/:id` | `IncidentDetails.jsx` | logado | Detalhes, histórico de diagnósticos, status e ações permitidas ao papel |
+| `/incidents/:id/edit` | `CreateIncident.jsx` | logado | Edição de um chamado `OPEN` |
+| `/incidents/:id/diagnosis` | `DiagnosisResult.jsx` | logado | Resultado do diagnóstico mais recente |
+| `/incidents/:id/diagnoses/:diagnosisId` | `DiagnosisResult.jsx` | logado | Um diagnóstico específico do histórico |
+| `/admin/users` | `AdminUsers.jsx` | `ADMIN` | Gerenciar papéis dos usuários |
 | qualquer outra | | | Redireciona para `/dashboard` |
-
-> ⚠️ **Nota sobre o botão "Ver Detalhes":** Na tela de listagem de incidentes (`IncidentList.jsx`), o botão "Ver Detalhes" é atualmente um *placeholder* (ele não abre nenhuma tela nem executa ação). Ele está reservado para a futura tela de detalhes do incidente, listada como prioridade **P1** na Seção 14 deste documento. Apenas o botão **"Executar Diagnóstico"** está funcional no momento.
 
 - **Sessão:** `contexts/AuthContext.jsx` guarda `user`, `token` e `loading`. O token fica no `localStorage`
   (chave `techdiagnose.token`) e, ao abrir o app, a sessão é restaurada com `GET /auth/me`. Hook: `useAuth()`.
-- **Rotas protegidas:** `routes/ProtectedRoute.jsx` mostra "Carregando sessão..." enquanto restaura e manda para
-  `/login` se não houver usuário.
+- **Rotas protegidas:** `routes/ProtectedRoute.jsx` manda para `/login` se não houver usuário e, quando recebe `roles`,
+  devolve à Dashboard quem não tem o papel exigido.
 - **Chamadas à API:** sempre por `services/api.js`. Ele injeta `Authorization: Bearer <token>` e, em resposta 401
   fora do login/cadastro, limpa o token e leva para `/login`.
+- **Lista de chamados:** a busca é aplicada 300 ms depois de parar de digitar (ou com Enter); mudar a busca ou o filtro
+  volta para a página 1; a caixa de busca não perde o foco enquanto a lista recarrega.
 - **Idioma:** toda a interface e as mensagens de erro exibidas ao usuário estão em português do Brasil.
 - **Visual:** Tailwind com paleta slate (neutros) e teal (destaque); cards brancos sobre fundo `slate-100`.
-  Mantenha esse padrão nas novas telas.
 
 ---
 
-## 12. Testes
+<a id="testes"></a>
+
+## 12. ✅ Testes e qualidade
 
 ```bash
 npm test                              # API + web
 npm run test:api                      # só a API
 npm run test:web                      # só o web
 npm run test -w apps/api -- KS1       # só arquivos cujo nome contém "KS1"
-cd apps/api && npx vitest             # modo watch (reexecuta ao salvar)
 ```
 
-No momento da escrita: **API com 365 testes em 25 arquivos** e **web com 19 testes em 4 arquivos**, todos passando.
+| Suíte | Testes | Arquivos |
+|---|---|---|
+| **API** | **612** | 28 |
+| **Web** | **60** | 7 |
+| **Total** | **672** | 35 |
 
 | O que é testado | Onde | Como |
 |---|---|---|
 | Entidades, Blackboard, Control | `domain/**/tests/` | Unitários, JS puro |
-| Cada Knowledge Source | `domain/knowledge-sources/KS*/tests/` | Um contrato comum (`tests/ksTestHelpers.js`) mais casos específicos |
+| Cada Knowledge Source | `domain/knowledge-sources/KS*/tests/` | Um contrato comum (`tests/ksTestHelpers.js`: palavras-chave, variações, refutação, idempotência) mais casos específicos |
 | Pureza do domínio | `src/tests/domainPurity.test.js` | Falha se o domínio importar framework ou outra camada |
 | Casos de uso | `application/use-cases/**/tests/` | Repositórios falsos |
 | Controllers | `interfaces/http/controllers/tests/` | Casos de uso e `res` falsos |
@@ -631,207 +735,38 @@ No momento da escrita: **API com 365 testes em 25 arquivos** e **web com 19 test
 | Repositórios Prisma | `src/tests/Prisma*.test.js` | Cliente Prisma falso |
 | Telas e componentes | `apps/web/src/tests/` | Testing Library + jsdom, API mockada |
 
-**Importante:** a suíte automatizada **não usa o PostgreSQL real**. Por isso, depois de mexer em Prisma, schema ou
-migrations, rode também o [roteiro manual](#56-roteiro-de-teste-manual-valida-tudo-de-ponta-a-ponta).
+A suíte automatizada **não usa o PostgreSQL real**, então roda igual em qualquer máquina. O fluxo contra o banco real é
+conferido pelo [roteiro manual](#roteiro).
 
-Regra de equipe sugerida: nada entra sem `npm test` verde e `npm run build -w apps/web` funcionando.
+### Lint e formatação
 
----
+| Comando | O que faz |
+|---|---|
+| `npm run lint` | ESLint em `apps/api` e `apps/web` (0 avisos) |
+| `npm run lint:fix` | Corrige sozinho o que o ESLint sabe corrigir |
+| `npm run format` | Prettier reescreve os arquivos (aspas simples, `;`, vírgula final, até 120 colunas) |
+| `npm run format:check` | Só confere a formatação, sem alterar nada |
 
-## 13. Onde estamos
+### Integração contínua
 
-O projeto foi construído em blocos, cada um entregando uma fatia completa:
-
-| Bloco | Entrega | Onde |
-|---|---|---|
-| 1 | Monorepo, Express, Prisma, React + Vite + Tailwind, estrutura em camadas | raiz, `apps/*` |
-| 2 | Autenticação JWT com papéis `USER`/`TECH`/`ADMIN` (cadastro, login, `/me`, rotas protegidas no front) | `use-cases/auth`, `Login.jsx`, `Register.jsx` |
-| 3 | Gestão de incidentes: criar, listar e ver um incidente (com isolamento por usuário) | `use-cases/incidents`, `CreateIncident.jsx`, `IncidentList.jsx` |
-| 4 | Blackboard e entidades `Fact`, `Hypothesis`, `Evidence`; classe base `KnowledgeSource` | `domain/blackboard`, `domain/entities` |
-| 5 | As 5 Knowledge Sources, `Evidence.polarity` e métodos `canExecute`/`execute` | `domain/knowledge-sources` |
-| 6 | Control Component e caso de uso `RunDiagnosis` | `domain/control` |
-| 7 | Persistência do diagnóstico (`Diagnosis`), rotas `diagnose`/`diagnosis` e tela de resultado | `use-cases/diagnosis`, `DiagnosisResult.jsx` |
-| 8 | Itens P1 a P7: detalhes, atalho de diagnóstico, histórico, status (máquina de estados), editar/excluir, papéis TECH/ADMIN, revisão de hipóteses; seed | `use-cases/incidents`, `use-cases/users`, `IncidentDetails.jsx`, `AdminUsers.jsx` |
-
-**Já funciona de ponta a ponta:** cadastro e login; relatar, listar, ver, editar e excluir incidentes; executar o
-diagnóstico, salvar o resultado e consultar o histórico; ver hipóteses ordenadas por confiança com suas evidências;
-atendimento pelo técnico (status e revisão de hipóteses); gestão de papéis pelo administrador.
-
-**Estado da verificação:** a suíte automatizada passa, mas ela usa banco falso. O fluxo contra PostgreSQL real (as
-migrations e o `prisma generate`) deve ser conferido por quem montar o ambiente, seguindo a [seção 5](#5-primeiros-passos-do-zero-ao-projeto-rodando).
-Se algo falhar, anote o erro e avise o responsável pelo projeto.
+O workflow `.github/workflows/ci.yml` roda a cada push ou pull request na `main` (Node 20 e 22): `npm ci`, lint,
+checagem de formatação, `npm test` e build do frontend.
 
 ---
 
-## 14. O que falta implementar
+<a id="convencoes"></a>
 
-Os blocos 1 a 8 estão concluídos. A lista abaixo reúne **lacunas conhecidas e sugestões de evolução**;
-combinem as prioridades com o responsável pelo projeto antes de começar, para não haver trabalho duplicado.
-Dificuldade: **F** fácil, **M** média, **D** difícil.
+## 13. 📐 Convenções do projeto
 
-### Produto
-
-| # | Item | Detalhes e por onde começar | Dif. |
-|---|---|---|---|
-| P1 | ✅ ~~Tela de **detalhes do incidente**~~ | **Feito.** Página `IncidentDetails.jsx` em `/incidents/:id`. | |
-| P2 | ✅ ~~Atalho **"Ver Diagnóstico"**~~ | **Feito.** A listagem traz `diagnosisCount`; o card mostra "Ver Diagnóstico" e "Diagnosticar Novamente". | |
-| P3 | ✅ ~~**Histórico** de diagnósticos~~ | **Feito.** `GET /incidents/:id/diagnoses` e `/diagnoses/:diagnosisId`; histórico na página de detalhes. | |
-| P4 | ✅ ~~**Atualizar o status** do incidente~~ | **Feito.** `PATCH /incidents/:id/status` com máquina de estados em `Incident.changeStatus`. | |
-| P5 | ✅ ~~**Editar e excluir** incidente~~ | **Feito.** `PUT` e `DELETE /incidents/:id` (só com status `OPEN`; ADMIN exclui sempre). Diagnósticos apagados na mesma transação. | |
-| P6 | ✅ ~~**Funcionalidades para `TECH` e `ADMIN`**~~ | **Feito.** Fila de todos os chamados para TECH/ADMIN, tela **Gerenciar Usuários** e seed. | |
-| P7 | ✅ ~~**Confirmar ou rejeitar hipóteses**~~ | **Feito.** `ReviewHypothesis`: a revisão vira evidência no quadro (`Revisão técnica`). | |
-| P8 | Paginação, busca e filtro na lista de chamados | `ListIncidents` e `IncidentList.jsx`. | M |
-| P9 | Recuperação de senha e refresh token | Opcional. | D |
-
-### Motor de diagnóstico (Blackboard)
-
-| # | Item | Detalhes e por onde começar | Dif. |
-|---|---|---|---|
-| M1 | **Ampliar as regras** das KS | Mais palavras-chave e variações. Hoje "lenta", "travou", "permissões" e "wifi" (sem hífen) **não casam**, e o **título não é analisado**. Veja `HYPOTHESIS_RULES` em cada KS e `keywordAnalysis.js`. | F/M |
-| M2 | Evidências **`REFUTES`** | Nenhuma KS gera evidência que refuta, embora o modelo suporte. Ex.: "a internet funciona" refuta hipóteses de rede; e a confiança poderia cair. | M/D |
-| M3 | KS que **refinam** o que outras escreveram | Mostra melhor o poder do padrão: uma KS cujo `canExecute` depende de hipóteses já presentes no quadro. | M |
-| M4 | **Confiança** mais sofisticada | Hoje é `50 + 10 por palavra extra`, limitado a 90 (`calculateConfidence`). | M |
-| M5 | **Estratégias de prioridade** no Control e rastro de execução | Hoje: menor índice do array. Ideia: priorizar por confiança; registrar qual KS rodou em cada iteração (o resultado atual é só `{ state, iterations, finishedBy }`). Mudar o Control exige cuidado (veja [Convenções](#16-convenções-do-projeto)). | M |
-| M6 | Novas KS (KS6, KS7...) | Receita na [seção 15.1](#151-criar-uma-nova-knowledge-source). | F/M |
-
-### Qualidade e infraestrutura
-
-| # | Item | Detalhes | Dif. |
-|---|---|---|---|
-| Q1 | **ESLint e Prettier** | Há comentários `eslint-disable` no código, mas nenhuma configuração instalada. | F |
-| Q2 | **docker-compose** para o PostgreSQL (e talvez API e web) | Hoje o banco sobe com `docker run` manual. | F |
-| Q3 | ✅ ~~**Seed** de dados de exemplo~~ | **Feito.** `npm run prisma:seed` (veja a seção 5.7). | |
-| Q4 | **CI** (GitHub Actions) | Rodar `npm ci`, `npm test` e `npm run build -w apps/web` a cada push. | F/M |
-| Q5 | Testes de integração com **banco real** | Hoje o Prisma é falso nos testes HTTP. | M |
-| Q6 | Testes de frontend que faltam | `Dashboard`, `Register`, `AuthContext`, `ProtectedRoute`. | F/M |
-| Q7 | ✅ ~~Extrair o `#handleError` repetido~~ | **Feito.** Mapeamento único em `middlewares/handleDomainError.js`. | |
-| Q8 | Documentação da API (OpenAPI/Swagger) | A tabela da [seção 9](#9-api-http) é manual. | M |
-| Q9 | Endurecer a segurança | Rate limit no login, `helmet`, token em cookie httpOnly (hoje em `localStorage`). | M |
-| Q10 | Build e deploy de produção | `npm run build -w apps/web` gera `dist/`; falta definir como servir e implantar. | M |
-| Q11 | Diagramas e relatório da disciplina | Se a disciplina exigir, documentar a arquitetura (Blackboard e camadas) com diagramas. | F |
-
----
-
-## 15. Guias práticos (receitas)
-
-### 15.1 Criar uma nova Knowledge Source
-
-Exemplo: `KS6_Printer`, especialista em impressoras.
-
-1. Crie `apps/api/src/domain/knowledge-sources/KS6_Printer/KS6_Printer.js`:
-
-   ```js
-   import { KnowledgeSource } from '../KnowledgeSource.js';
-   import { applyAnalysis, collectKeywords, planAnalysis } from '../shared/keywordAnalysis.js';
-
-   // Cada regra: a hipótese gerada e as palavras-chave que apontam para ela.
-   // Toda palavra deve aparecer em pelo menos uma regra.
-   const HYPOTHESIS_RULES = Object.freeze([
-     { description: 'Papel atolado na impressora', keywords: ['impressora', 'papel', 'atolado'] },
-     { description: 'Toner ou cartucho esgotado', keywords: ['impressora', 'toner', 'cartucho', 'manchas'] },
-   ]);
-
-   export class KS6_Printer extends KnowledgeSource {
-     get keywords() {
-       return collectKeywords(HYPOTHESIS_RULES);
-     }
-
-     canExecute(blackboard) {
-       return planAnalysis(blackboard, HYPOTHESIS_RULES).length > 0;
-     }
-
-     execute(blackboard) {
-       applyAnalysis(blackboard, planAnalysis(blackboard, HYPOTHESIS_RULES), this.name);
-     }
-   }
-   ```
-
-2. Exporte em `knowledge-sources/index.js`.
-3. Inclua na lista de `createKnowledgeSources()` em `application/use-cases/diagnosis/RunDiagnosis.js`. **A posição
-   na lista é a prioridade.**
-4. Crie `KS6_Printer/tests/KS6_Printer.test.js` usando o contrato comum. Copie o formato de
-   `KS5_Security/tests/KS5_Security.test.js`: `describeKeywordKnowledgeSource({ KsClass, expectedName, specKeywords, scenario })`.
-5. Rode `npm run test:api`. Atenção: testes que contam iterações ou listam KS (`RunDiagnosis.test.js`,
-   `allKnowledgeSources.test.js`) podem precisar de ajuste se as palavras novas ativarem a KS nos textos de exemplo.
-
-Como a análise funciona (`keywordAnalysis.js`): texto = `description` + `equipment`; tudo em minúsculas e **sem
-acentos**; a palavra-chave precisa aparecer como **palavra inteira** (aceita plural `-s`/`-es`), então "ram" não casa com
-"programa". Expressões com várias palavras ("site não abre") exigem a expressão completa.
-
-### 15.2 Adicionar um endpoint novo
-
-Siga a ordem de dentro para fora:
-
-1. **Domínio:** entidade/erros novos, se precisar (`domain/entities`, `domain/errors/DomainErrors.js`).
-2. **Porta:** novo método em `application/ports/*Repository.js`.
-3. **Caso de uso:** `application/use-cases/<area>/MeuCaso.js` (só depende de portas e do domínio).
-4. **Infra:** implemente o método em `infra/database/repositories/Prisma*Repository.js`.
-5. **Controller:** método fino em `interfaces/http/controllers` (valida entrada com Zod, chama o caso de uso, traduz
-   erros em status HTTP).
-6. **Rota:** em `interfaces/http/routes/*Routes.js` com `authMiddleware` (e `requireRole` se for restrito); se for um
-   arquivo novo, monte-o em `routes/index.js`.
-7. **Testes:** caso de uso, controller e, se possível, um teste de rota no estilo de `src/tests/incidents.routes.test.js`.
-
-Lembre-se: toda consulta a dados de usuário deve **filtrar pelo dono** (veja [Armadilhas](#17-armadilhas-conhecidas)).
-
-### 15.3 Alterar o banco de dados
-
-1. Edite `prisma/schema.prisma`.
-2. `npm run prisma:migrate -w apps/api -- --name descricao_curta` (gera a migration e atualiza o cliente).
-3. Ajuste a entidade e o mapeamento no `Prisma*Repository`.
-4. Atualize os testes que usam o Prisma falso.
-5. Faça commit da pasta nova de migration.
-
-### 15.4 Criar uma página no frontend
-
-1. Crie o arquivo em `apps/web/src/pages/` e faça as chamadas pelo `services/api.js`.
-2. Registre a rota em `routes/AppRoutes.jsx` (dentro do bloco `ProtectedRoute` se exigir login).
-3. Todo texto visível em português; trate os estados de carregando, erro e vazio.
-4. Teste em `apps/web/src/tests/` mockando a API com `vi.mock('../services/api.js', ...)`
-   (veja `DiagnosisResult.test.jsx` como modelo).
-
-### 15.5 Experimentar o motor sem banco nem servidor
-
-Útil para testar uma KS nova rapidamente. Crie o arquivo temporário `apps/api/playground.mjs` (não o envie ao
-repositório):
-
-```js
-import { Blackboard } from './src/domain/blackboard/Blackboard.js';
-import { ControlComponent } from './src/domain/control/ControlComponent.js';
-import {
-  KS1_Hardware, KS2_Network, KS3_OperatingSystem, KS4_Software, KS5_Security,
-} from './src/domain/knowledge-sources/index.js';
-
-const blackboard = new Blackboard({
-  title: 'Teste',
-  description: 'Computador lento e sem internet',
-  equipment: 'Desktop Dell',
-});
-
-const control = new ControlComponent({
-  knowledgeSources: [new KS1_Hardware(), new KS2_Network(), new KS3_OperatingSystem(), new KS4_Software(), new KS5_Security()],
-});
-
-const { state, iterations, finishedBy } = control.run(blackboard);
-console.log({ iterations, finishedBy });
-console.table(state.hypotheses.map(({ source, confidence, description }) => ({ source, confidence, description })));
-```
-
-Rode com `cd apps/api && node playground.mjs`.
-
----
-
-## 16. Convenções do projeto
-
-- **Idioma:** código (classes, variáveis, rotas, tabelas) em **inglês**, sem misturar ("portinglês"). Textos da
-  interface, mensagens de erro da API e dados de domínio (palavras-chave e descrições de hipóteses) em **português do Brasil**.
-  Exceção histórica: as pastas e classes das KS têm underscore (`KS1_Hardware`), exatamente como especificado.
-- **JavaScript puro**, sem TypeScript. No backend (ESM) os imports **precisam da extensão** (`'./arquivo.js'`).
-- **Estilo observado:** 2 espaços, aspas simples, ponto e vírgula. Ainda não há linter (veja Q1).
-- **Controllers finos:** só validam a entrada, chamam um caso de uso e traduzem erros. Nada de regra de negócio.
-- **Casos de uso** dependem só de portas e do domínio e devolvem objetos simples (`{ incident }`, `{ incidents }`,
-  `{ diagnosis }`), nunca entidades cruas.
-- **Erros de domínio** (em `domain/errors/DomainErrors.js`) são traduzidos pelo controller:
+- **Idioma:** código (classes, variáveis, rotas, tabelas) em **inglês**. Textos da interface, mensagens de erro da API e
+  dados de domínio (palavras-chave e descrições de hipóteses) em **português do Brasil**. Exceção: as pastas e classes das
+  KS têm underscore (`KS1_Hardware`).
+- **JavaScript puro**, sem TypeScript. No backend (ESM) os imports levam a extensão (`'./arquivo.js'`).
+- **Arquitetura limpa:** o domínio não importa frameworks; os controllers só validam a entrada, chamam um caso de uso e
+  traduzem erros; os casos de uso dependem só de portas e do domínio e devolvem objetos simples.
+- **Control Component e KS:** o `ControlComponent` não tem conhecimento de TI (nem em comentários) e as KS são
+  independentes entre si.
+- **Erros de domínio** (`domain/errors/DomainErrors.js`) são traduzidos para HTTP:
 
   | Erro | HTTP |
   |---|---|
@@ -840,57 +775,15 @@ Rode com `cd apps/api && node playground.mjs`.
   | `IncidentNotFoundError`, `DiagnosisNotFoundError` | 404 |
   | `EmailAlreadyExistsError` | 409 |
 
-- **Isolamento por usuário:** todo acesso a incidente ou diagnóstico passa pelo `userId` do token, nunca do corpo da requisição.
-- **Control Component e KS:** o `ControlComponent` deve continuar **sem conhecimento de TI** (inclusive em comentários,
-  pois o teste procura as palavras-chave no arquivo inteiro). As KS devem continuar independentes entre si.
-- **Banco:** migrations só para frente; nunca editar as já aplicadas.
-- **Segredos:** `.env` nunca vai para o repositório.
-- **Fluxo de trabalho sugerido:** uma branch por tarefa, Pull Request com revisão de outro colega, `npm test` verde
-  antes de pedir revisão e um teste novo para cada comportamento novo.
+- **Isolamento por usuário:** todo acesso a incidente ou diagnóstico passa pelo `userId` do token.
+- **Banco e segredos:** migrations só para frente; `.env` nunca vai para o repositório.
+- **Estilo:** ESLint + Prettier (veja a [seção 12](#testes)).
 
 ---
 
-## 17. Armadilhas conhecidas
+<a id="glossario"></a>
 
-1. **Filtro `undefined` no Prisma é ignorado.** `findMany({ where: { userId: undefined } })` devolve os dados de
-   **todos** os usuários. Por isso os repositórios exigem o `userId`/`incidentId` antes de consultar. Mantenha essas
-   guardas em repositórios novos.
-2. **`npm run prisma:migrate -- --name x` não repassa o nome.** Use `npm run prisma:migrate -w apps/api -- --name x`
-   (ou `cd apps/api && npx prisma migrate dev --name x`).
-3. **Uma KS cujo `canExecute` não vira `false` depois de rodar** faz o loop só parar no limite (`MAX_ITERATIONS_REACHED`).
-4. **`Evidence` exige que a hipótese já esteja no Blackboard** (`addEvidence` lança erro caso contrário). Adicione a
-   hipótese antes. `addEvidence` também ignora evidência duplicada (retorna `false`).
-5. **`addHypothesis` ignora hipótese duplicada** (mesma descrição, sem diferenciar maiúsculas, acentos e espaços) e
-   retorna `false`, sem erro.
-6. **Casamento de palavras-chave é por palavra inteira.** "ram" não casa com "programa"; "lenta" não casa com "lento".
-7. **Incidente de outro usuário responde 404**, não 403, por decisão de segurança.
-8. **Nos testes, as variáveis vêm de `apps/api/vitest.config.js`** e têm precedência sobre o seu `.env`; por isso a suíte roda igual em qualquer máquina.
-9. **Depois de mudar o `schema.prisma`,** o cliente precisa ser regenerado (`npm run prisma:generate`; o
-   `prisma:migrate` também faz isso).
-10. **`createdAt` do `Fact` e dos diagnósticos é gravado como texto ISO 8601** dentro do JSON do `state`.
-
----
-
-## 18. Solução de problemas
-
-| Sintoma | Causa provável e solução |
-|---|---|
-| `Variáveis de ambiente inválidas ou ausentes` ao subir a API | Falta o `apps/api/.env` ou alguma variável. Refaça o passo 5.3. |
-| `P1001: Can't reach database server` | O PostgreSQL não está rodando ou a `DATABASE_URL` está errada. Rode `docker ps` e, se preciso, `docker start techdiagnose-db`. |
-| `@prisma/client did not initialize yet` | Falta gerar o cliente: `npm run prisma:generate`. |
-| Docker: `container name "/techdiagnose-db" is already in use` | O contêiner já existe: `docker start techdiagnose-db`. |
-| `EADDRINUSE: address already in use :::3000` | Outra coisa usa a porta. Troque `PORT` no `.env` **e** o `target` do proxy em `apps/web/vite.config.js`. |
-| Erro de CORS no navegador | `CORS_ORIGIN` precisa ser exatamente a origem do front. Se o Vite subiu em outra porta (ex.: 5174), ajuste o `.env` da API. |
-| Cai no login depois de recarregar | Token expirado (`JWT_EXPIRES_IN`, padrão 1 dia) ou o `JWT_SECRET` mudou. Entre de novo. |
-| `prisma migrate dev` pede para "resetar" o banco (drift) | O banco de desenvolvimento divergiu das migrations. Se puder perder os dados: `cd apps/api && npx prisma migrate reset`. |
-| Falha ao instalar o `bcrypt` | Use Node 20 LTS. No Windows, instale as "Build Tools" do Visual Studio; no Linux, `build-essential` e `python3`. |
-| `domainPurity.test.js` falhando | Algum arquivo de `domain/` importou um framework ou outra camada. Mova essa lógica para `infra` ou `application`. |
-| Teste do Control falhando por "palavra-chave" | Uma palavra de TI apareceu no `ControlComponent.js`, inclusive em comentário. Reescreva sem ela. |
-| `copy`/`cp` não funciona | Windows cmd: `copy origem destino`; PowerShell: `Copy-Item origem destino`. |
-
----
-
-## 19. Glossário
+## 14. 📖 Glossário
 
 | Termo | Significado |
 |---|---|
@@ -911,9 +804,35 @@ Rode com `cd apps/api && node playground.mjs`.
 
 ---
 
-## 20. Referências
+<a id="referencias"></a>
+
+## 15. 📚 Referências
 
 - Buschmann, F. et al. *Pattern-Oriented Software Architecture, Volume 1: A System of Patterns* (1996): o padrão Blackboard.
 - Erman, L. D. et al. *The Hearsay-II Speech-Understanding System* (1980): o sistema clássico que originou a ideia.
 - Martin, R. C. *Clean Architecture* e Cockburn, A. *Hexagonal Architecture* (Ports and Adapters): base da divisão em camadas.
 - Documentação: [Prisma](https://www.prisma.io/docs), [Vitest](https://vitest.dev), [Vite](https://vitejs.dev), [React Router](https://reactrouter.com), [Tailwind CSS](https://tailwindcss.com/docs).
+
+---
+
+<a id="autores"></a>
+
+## 16. 👨‍💻 Autores
+
+Projeto desenvolvido por (em ordem alfabética):
+
+1. Ana Clara dos Santos Morais
+2. Fernando Maio Novo Pereira Nunes
+3. João Matheus Ambrosio Sandi
+4. Manuela Ribeiro Rodrigues da Silva
+5. Ryan Filipe de Mendonça Borges
+
+### 🎓 Disciplina
+
+**Trabalho Final** da disciplina de **Arquitetura e Padrões de Software**, no **CEFET/RJ**.
+
+<div align="center">
+
+*TechDiagnose: três componentes, cinco especialistas e um quadro-negro.* 🩺
+
+</div>
